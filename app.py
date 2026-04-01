@@ -53,19 +53,12 @@ strategy_params = {
 
 # 헤더
 etf_name = ETF_LIST.get(ticker, ticker)
-period_str = f"{start_date.strftime('%Y.%m.%d')} — {end_date.strftime('%Y.%m.%d')}"
+period_str = f"{start_date} ~ {end_date}"
 render_header(etf_name, period_str)
 
 # 전략 미선택 시 안내
 if not selected_strategies:
-    st.markdown(
-        '<div style="text-align:center;padding:3rem 1rem;color:#8b949e;">'
-        '<div style="font-size:2rem;margin-bottom:0.5rem;">📊</div>'
-        '<div style="font-size:1rem;font-weight:500;">사이드바에서 투자 전략을 선택하세요</div>'
-        '<div style="font-size:0.85rem;margin-top:0.3rem;">전략을 선택하면 백테스트 결과가 표시됩니다</div>'
-        '</div>',
-        unsafe_allow_html=True,
-    )
+    st.info("👈 사이드바에서 투자 전략을 하나 이상 선택하세요.")
     st.stop()
 
 # 선택된 전략 칩 표시

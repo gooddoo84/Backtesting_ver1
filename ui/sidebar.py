@@ -25,75 +25,42 @@ from strategies import get_all_strategies
 from ui.styles import RISK_COLORS, STRATEGY_COLORS
 
 
-def _render_strategy_cards(strategies: dict) -> list[str]:
-    """카드 선택형 전략 UI. 카테고리별로 그룹화하여 표시."""
-    if "selected_strategies" not in st.session_state:
-        st.session_state.selected_strategies = ["dca_weekly", "dca_monthly"]
-
-    selected = st.session_state.selected_strategies
-
-    # 카테고리별 전략 그룹화
+def _render_strategy_selector(strategies: dict) -> list[str]:
+    """카테고리별로 그룹화된 체크박스 전략 선택기."""
+    # 카테고리별 전략 그룹
     cat_groups: dict[str, list[str]] = {}
     for sid in strategies:
         meta = STRATEGY_META.get(sid, {})
         cat = meta.get("category", "기타")
         cat_groups.setdefault(cat, []).append(sid)
 
+    # 기본 선택값 (최초 한 번만)
+    defaults = {"dca_weekly", "dca_monthly"}
+
+    selected: list[str] = []
+
     for cat_name, _cat_desc in STRATEGY_CATEGORIES:
         sids = cat_groups.get(cat_name, [])
         if not sids:
             continue
 
-        st.markdown(
-            f'<div class="category-label">{cat_name}</div>',
-            unsafe_allow_html=True,
-        )
+        st.caption(cat_name)
 
         for sid in sids:
             s = strategies[sid]
             meta = STRATEGY_META.get(sid, {})
             icon = meta.get("icon", "📌")
-            short = meta.get("short", "")
+            short_desc = meta.get("short", "")
             risk = meta.get("risk", "")
-            color = STRATEGY_COLORS.get(sid, "#8b949e")
-            risk_color = RISK_COLORS.get(risk, "#8b949e")
-            is_selected = sid in selected
 
-            # 카드 HTML
-            sel_cls = "selected" if is_selected else ""
-            card_html = f"""
-            <div class="strategy-card {sel_cls}" style="--accent:{color};">
-                <div class="card-icon">{icon}</div>
-                <div class="card-body">
-                    <div class="card-name">{s.name}</div>
-                    <div class="card-desc">{short}</div>
-                </div>
-                <span class="risk-badge"
-                      style="color:{risk_color};
-                             background:color-mix(in srgb, {risk_color} 12%, transparent);
-                             border:1px solid color-mix(in srgb, {risk_color} 25%, transparent);">
-                    {risk}
-                </span>
-            </div>
-            """
-            st.markdown(card_html, unsafe_allow_html=True)
-
-            # Streamlit checkbox (실제 선택 제어)
-            toggled = st.checkbox(
-                s.name,
-                value=is_selected,
+            label = f"{icon} {s.name}  ·  {short_desc}"
+            checked = st.checkbox(
+                label,
+                value=sid in defaults,
                 key=f"strat_{sid}",
-                label_visibility="collapsed",
             )
-
-            if toggled and sid not in selected:
+            if checked:
                 selected.append(sid)
-                st.session_state.selected_strategies = selected
-                st.rerun()
-            elif not toggled and sid in selected:
-                selected.remove(sid)
-                st.session_state.selected_strategies = selected
-                st.rerun()
 
     return selected
 
@@ -103,18 +70,10 @@ def render_sidebar() -> dict:
     strategies = get_all_strategies()
 
     with st.sidebar:
-        st.markdown(
-            '<div style="font-size:1.1rem;font-weight:700;color:#e6edf3;'
-            'margin-bottom:0.8rem;">설정</div>',
-            unsafe_allow_html=True,
-        )
+        st.markdown("### 설정")
 
-        # ── ETF 선택 섹션 ──
-        st.markdown(
-            '<div class="sidebar-section">'
-            '<div class="sidebar-section-title">🏦 ETF 선택</div></div>',
-            unsafe_allow_html=True,
-        )
+        # ── ETF 선택 ──
+        st.markdown("**🏦 ETF 선택**")
         etf_options = list(ETF_LIST.keys())
         etf_labels = [f"{ETF_LIST[t]} ({t})" for t in etf_options]
         selected_idx = st.selectbox(
@@ -125,26 +84,22 @@ def render_sidebar() -> dict:
         )
         ticker = etf_options[selected_idx]
 
-        # ── 기간 설정 섹션 ──
-        st.markdown(
-            '<div class="sidebar-section">'
-            '<div class="sidebar-section-title">📆 투자 기간</div></div>',
-            unsafe_allow_html=True,
-        )
+        st.divider()
+
+        # ── 기간 설정 ──
+        st.markdown("**📆 투자 기간**")
         today = date.today()
         default_start = today - timedelta(days=DEFAULT_YEARS * 365)
         col_s, col_e = st.columns(2)
         with col_s:
-            start_date = st.date_input("시작", value=default_start, label_visibility="visible")
+            start_date = st.date_input("시작", value=default_start)
         with col_e:
-            end_date = st.date_input("종료", value=today, label_visibility="visible")
+            end_date = st.date_input("종료", value=today)
 
-        # ── 투자금 섹션 ──
-        st.markdown(
-            '<div class="sidebar-section">'
-            '<div class="sidebar-section-title">💵 투자금</div></div>',
-            unsafe_allow_html=True,
-        )
+        st.divider()
+
+        # ── 투자금 ──
+        st.markdown("**💵 투자금**")
         investment_amount = st.number_input(
             "회당 투자금 (원)",
             min_value=10_000,
@@ -155,29 +110,18 @@ def render_sidebar() -> dict:
         )
         st.caption(f"회당 {investment_amount:,.0f}원")
 
-        # ── 전략 선택 섹션 ──
-        st.markdown(
-            '<div class="sidebar-section">'
-            '<div class="sidebar-section-title">📊 전략 선택</div></div>',
-            unsafe_allow_html=True,
-        )
-        selected_strategies = _render_strategy_cards(strategies)
+        st.divider()
 
-        # ── 전략 파라미터 섹션 ──
+        # ── 전략 선택 ──
+        st.markdown("**📊 전략 선택**")
+        selected_strategies = _render_strategy_selector(strategies)
+
+        # ── 전략 파라미터 ──
         params: dict = {}
-        has_params = any(
-            sid in selected_strategies
-            for sid in ("dip_buying", "momentum", "breakout_trend", "donchian_trend")
-        )
-        if has_params:
-            st.markdown(
-                '<div class="sidebar-section">'
-                '<div class="sidebar-section-title">⚙️ 파라미터</div></div>',
-                unsafe_allow_html=True,
-            )
 
         if "dip_buying" in selected_strategies:
-            st.markdown("**Dip Buying**")
+            st.divider()
+            st.markdown("**📉 Dip Buying 설정**")
             dip_pct = st.slider(
                 "하락 임계값 (%)",
                 min_value=-20,
@@ -187,7 +131,8 @@ def render_sidebar() -> dict:
             params["dip_threshold"] = dip_pct / 100
 
         if "momentum" in selected_strategies:
-            st.markdown("**Momentum**")
+            st.divider()
+            st.markdown("**🚀 Momentum 설정**")
             params["ma_short"] = st.number_input(
                 "단기 이동평균 (일)", min_value=5, max_value=100, value=DEFAULT_MA_SHORT,
             )
@@ -196,7 +141,8 @@ def render_sidebar() -> dict:
             )
 
         if "breakout_trend" in selected_strategies:
-            st.markdown("**돌파 추세추종**")
+            st.divider()
+            st.markdown("**⚡ 돌파 추세추종 설정**")
             params["breakout_donchian"] = st.number_input(
                 "Donchian 채널 (일)", min_value=5, max_value=50, value=DEFAULT_BREAKOUT_DONCHIAN,
             )
@@ -209,7 +155,8 @@ def render_sidebar() -> dict:
             )
 
         if "donchian_trend" in selected_strategies:
-            st.markdown("**돈치안 추세추종**")
+            st.divider()
+            st.markdown("**🔥 돈치안 추세추종 설정**")
             params["dc_period"] = st.number_input(
                 "Donchian 채널 (일)", min_value=5, max_value=50, value=DEFAULT_DC_PERIOD,
                 key="dc_period",
