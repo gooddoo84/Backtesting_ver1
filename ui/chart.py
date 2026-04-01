@@ -77,7 +77,7 @@ def render_donchian_channel_chart(
     fig.add_trace(go.Scatter(
         x=donchian_upper.index, y=donchian_upper.values,
         mode="lines", name=f"Upper ({period}일)",
-        line=dict(color="#f87171", width=1),
+        line=dict(color="#6ee7b7", width=1),
     ))
 
     fig.add_trace(go.Scatter(

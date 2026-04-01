@@ -10,8 +10,8 @@ STRATEGY_COLORS: dict[str, str] = {
     "dip_buying": "#fbbf24",
     "momentum": "#c084fc",
     "value_avg": "#34d399",
-    "breakout_trend": "#fb7185",
-    "donchian_trend": "#f87171",
+    "breakout_trend": "#2dd4bf",
+    "donchian_trend": "#6ee7b7",
 }
 
 BENCHMARK_COLOR = "#9ca3af"
@@ -185,7 +185,7 @@ def inject_custom_css() -> None:
         margin-top: 0.25rem;
     }
     .kpi-positive { color: #34d399; }
-    .kpi-negative { color: #f87171; }
+    .kpi-negative { color: #6ee7b7; }
     .kpi-neutral  { color: #ffffff; }
 
     /* ── 전략 칩 ── */
@@ -223,28 +223,54 @@ def inject_custom_css() -> None:
         margin: 1rem 0 0.6rem 0;
     }
 
-    /* ── 셀렉트/입력 폭 70% + 얇게 ── */
+    /* ── 모든 입력 요소: 검은 배경 + 회색 테두리 + 흰 글자 + 절반 높이 ── */
     .stSelectbox, .stDateInput {
         max-width: 70% !important;
     }
-    .stSelectbox > div > div {
-        min-height: 30px !important;
-        padding: 1px 6px !important;
-        font-size: 0.75rem !important;
-    }
+    .stSelectbox > div > div,
     .stSelectbox > div > div > div {
-        font-size: 0.75rem !important;
+        background-color: #000000 !important;
+        border-color: #6b7280 !important;
+        color: #ffffff !important;
+        min-height: 26px !important;
+        height: 26px !important;
+        padding: 0 6px !important;
+        font-size: 0.72rem !important;
+        line-height: 26px !important;
     }
+    .stSelectbox svg { fill: #ffffff !important; }
+
     .stNumberInput > div > div > input,
     .stDateInput > div > div > input {
-        min-height: 30px !important;
-        padding: 1px 6px !important;
-        font-size: 0.75rem !important;
+        background-color: #000000 !important;
+        border-color: #6b7280 !important;
+        color: #ffffff !important;
+        min-height: 26px !important;
+        height: 26px !important;
+        padding: 0 6px !important;
+        font-size: 0.72rem !important;
     }
-    /* 파라미터 숫자 입력 좁게 */
-    .param-row .stNumberInput,
-    .param-row .stSlider {
-        max-width: 120px !important;
+    .stNumberInput > div > div > div > button {
+        background-color: #000000 !important;
+        border-color: #6b7280 !important;
+        color: #ffffff !important;
+        height: 13px !important;
+        min-height: 13px !important;
+    }
+    .stNumberInput > div > div > div > button svg {
+        fill: #ffffff !important;
+        width: 10px !important;
+        height: 10px !important;
+    }
+    .stDateInput > div > div {
+        background-color: #000000 !important;
+        border-color: #6b7280 !important;
+    }
+    .stSlider > div > div > div {
+        background-color: #6b7280 !important;
+    }
+    .stSlider [data-testid="stThumbValue"] {
+        color: #ffffff !important;
     }
 
     /* ── 체크박스 검은색 체크 ── */
@@ -259,12 +285,16 @@ def inject_custom_css() -> None:
         color: #000000 !important;
     }
 
-    /* ── 카테고리 행 간격 좁게 ── */
+    /* ── 카테고리 행 간격 좁게 + 왼쪽 정렬 ── */
     [data-testid="stHorizontalBlock"] {
         gap: 0.3rem !important;
+        align-items: flex-start !important;
     }
     [data-testid="stCaptionContainer"] {
         margin-bottom: -0.3rem !important;
+    }
+    .stCheckbox {
+        text-align: left !important;
     }
 
     /* ── 라이센스 + 버전 푸터 ── */
