@@ -8,6 +8,13 @@ from datetime import date, timedelta
 import streamlit as st
 
 from config.settings import (
+    DEFAULT_BREAKOUT_ATR,
+    DEFAULT_BREAKOUT_DONCHIAN,
+    DEFAULT_BREAKOUT_VOL_MULT,
+    DEFAULT_DC_MA_FAST,
+    DEFAULT_DC_MA_SLOW,
+    DEFAULT_DC_PERIOD,
+    DEFAULT_DC_RR_RATIO,
     DEFAULT_DIP_THRESHOLD,
     DEFAULT_INVESTMENT,
     DEFAULT_MA_LONG,
@@ -94,6 +101,38 @@ def render_sidebar() -> dict:
         )
         params["ma_long"] = st.sidebar.number_input(
             "장기 이동평균 (일)", min_value=50, max_value=500, value=DEFAULT_MA_LONG
+        )
+
+    if "breakout_trend" in selected_strategies:
+        st.sidebar.subheader("돌파 추세추종 설정")
+        params["breakout_donchian"] = st.sidebar.number_input(
+            "Donchian 채널 (일)", min_value=5, max_value=50, value=DEFAULT_BREAKOUT_DONCHIAN
+        )
+        params["breakout_atr"] = st.sidebar.number_input(
+            "ATR 기간 (일)", min_value=5, max_value=30, value=DEFAULT_BREAKOUT_ATR
+        )
+        vol_mult_pct = st.sidebar.slider(
+            "거래량 배수 (x)", min_value=1.0, max_value=3.0,
+            value=DEFAULT_BREAKOUT_VOL_MULT, step=0.1,
+        )
+        params["breakout_vol_mult"] = vol_mult_pct
+
+    if "donchian_trend" in selected_strategies:
+        st.sidebar.subheader("돈치안 추세추종 설정")
+        params["dc_period"] = st.sidebar.number_input(
+            "Donchian 채널 (일)", min_value=5, max_value=50, value=DEFAULT_DC_PERIOD,
+            key="dc_period",
+        )
+        params["dc_ma_fast"] = st.sidebar.number_input(
+            "단기 이평 (일)", min_value=3, max_value=20, value=DEFAULT_DC_MA_FAST,
+        )
+        params["dc_ma_slow"] = st.sidebar.number_input(
+            "장기 이평 (일)", min_value=10, max_value=100, value=DEFAULT_DC_MA_SLOW,
+            key="dc_ma_slow",
+        )
+        params["dc_rr_ratio"] = st.sidebar.slider(
+            "손익비 (R:R)", min_value=1.0, max_value=5.0,
+            value=DEFAULT_DC_RR_RATIO, step=0.5,
         )
 
     return {

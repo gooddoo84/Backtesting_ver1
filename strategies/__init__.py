@@ -2,10 +2,12 @@ from __future__ import annotations
 
 # Design Ref: §4.3 — 전략 레지스트리. 전략 ID → 인스턴스 매핑.
 from strategies.base import Strategy
-from strategies.dca_weekly import DCAWeeklyStrategy
+from strategies.breakout_trend import BreakoutTrendStrategy
 from strategies.dca_monthly import DCAMonthlyStrategy
-from strategies.lump_sum import LumpSumStrategy
+from strategies.dca_weekly import DCAWeeklyStrategy
 from strategies.dip_buying import DipBuyingStrategy
+from strategies.donchian_trend import DonchianTrendStrategy
+from strategies.lump_sum import LumpSumStrategy
 from strategies.momentum import MomentumStrategy
 from strategies.value_averaging import ValueAveragingStrategy
 
@@ -16,6 +18,8 @@ STRATEGY_REGISTRY: dict[str, Strategy] = {
     "dip_buying": DipBuyingStrategy(),
     "momentum": MomentumStrategy(),
     "value_avg": ValueAveragingStrategy(),
+    "breakout_trend": BreakoutTrendStrategy(),
+    "donchian_trend": DonchianTrendStrategy(),
 }
 
 

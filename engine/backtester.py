@@ -8,7 +8,7 @@ import pandas as pd
 from engine.metrics import calculate_cagr, calculate_mdd, calculate_years
 from engine.portfolio import BacktestResult, Portfolio, PortfolioSnapshot
 from strategies import get_strategy
-from strategies.base import Strategy
+from strategies.base import Strategy, TradeAction
 
 
 def run_backtest(
@@ -32,11 +32,15 @@ def run_backtest(
         prices, investment_amount, trading_days, **strategy_params
     )
 
-    # 매수일 → 금액 매핑 (같은 날 여러 신호 합산)
-    signal_map: dict = {}
+    # 매매일 → 신호 매핑 (BUY: 금액 합산, SELL: 비율)
+    buy_map: dict = {}
+    sell_map: dict = {}
     for sig in signals:
         ts = pd.Timestamp(sig.date)
-        signal_map[ts] = signal_map.get(ts, 0.0) + sig.amount
+        if sig.action == TradeAction.SELL:
+            sell_map[ts] = sig.amount  # 청산 비율 (0.0~1.0)
+        else:
+            buy_map[ts] = buy_map.get(ts, 0.0) + sig.amount
 
     # 포트폴리오 시뮬레이션
     portfolio = Portfolio()
@@ -46,9 +50,13 @@ def run_backtest(
     for dt in trading_days:
         price = close.loc[dt]
 
+        # 매도 처리 (매수보다 먼저 — 손절/익절 우선)
+        if dt in sell_map:
+            portfolio.sell(sell_map[dt], price)
+
         # 매수 처리
-        if dt in signal_map:
-            portfolio.buy(signal_map[dt], price)
+        if dt in buy_map:
+            portfolio.buy(buy_map[dt], price)
 
         # 일별 스냅샷 기록
         snapshots.append(PortfolioSnapshot(
@@ -62,7 +70,7 @@ def run_backtest(
     # 성과 지표 계산
     years = calculate_years(snapshots)
     final_value = snapshots[-1].current_value if snapshots else 0.0
-    total_invested = portfolio.total_invested
+    total_invested = portfolio.cumulative_invested  # 역대 총 투입금 기준
 
     return BacktestResult(
         strategy_id=strategy.strategy_id,

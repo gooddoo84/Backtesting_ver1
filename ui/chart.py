@@ -5,6 +5,7 @@ from __future__ import annotations
 
 from typing import Optional
 
+import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
@@ -57,6 +58,59 @@ def render_cumulative_return_chart(
         hovermode="x unified",
         legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
         height=500,
+    )
+
+    st.plotly_chart(fig, use_container_width=True)
+
+
+def render_donchian_channel_chart(
+    prices: pd.DataFrame,
+    period: int = 18,
+) -> None:
+    """
+    돈치안 채널 (Upper/Lower) + 종가 그래프를 렌더링한다.
+
+    Upper: 최근 N일 최고가
+    Lower: 최근 N일 최저가
+    """
+    close = prices["Close"]
+    high = prices["High"]
+    low = prices["Low"]
+
+    donchian_upper = high.rolling(window=period).max()
+    donchian_lower = low.rolling(window=period).min()
+
+    fig = go.Figure()
+
+    # 종가
+    fig.add_trace(go.Scatter(
+        x=close.index, y=close.values,
+        mode="lines", name="종가",
+        line=dict(color="#2196F3", width=1.5),
+    ))
+
+    # 상단 밴드
+    fig.add_trace(go.Scatter(
+        x=donchian_upper.index, y=donchian_upper.values,
+        mode="lines", name=f"Donchian Upper ({period}일)",
+        line=dict(color="#F44336", width=1, dash="dash"),
+    ))
+
+    # 하단 밴드
+    fig.add_trace(go.Scatter(
+        x=donchian_lower.index, y=donchian_lower.values,
+        mode="lines", name=f"Donchian Lower ({period}일)",
+        line=dict(color="#4CAF50", width=1, dash="dash"),
+        fill="tonexty", fillcolor="rgba(76,175,80,0.1)",
+    ))
+
+    fig.update_layout(
+        title=f"📊 돈치안 채널 ({period}일)",
+        xaxis_title="날짜",
+        yaxis_title="가격",
+        hovermode="x unified",
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
+        height=400,
     )
 
     st.plotly_chart(fig, use_container_width=True)

@@ -8,7 +8,7 @@ from data.loader import get_trading_days, load_price_data
 from engine.backtester import run_backtest, run_multiple_backtests
 from strategies import get_strategy
 from strategies.base import Strategy
-from ui.chart import render_cumulative_return_chart
+from ui.chart import render_cumulative_return_chart, render_donchian_channel_chart
 from ui.sidebar import render_sidebar
 from ui.summary import render_summary_table
 
@@ -78,3 +78,9 @@ except Exception:
 # 결과 표시
 render_cumulative_return_chart(results, benchmark_result)
 render_summary_table(results)
+
+# 돈치안 채널 그래프 (관련 전략 선택 시)
+donchian_strategies = {"breakout_trend", "donchian_trend"}
+if donchian_strategies & set(selected_strategies):
+    dc_period = strategy_params.get("dc_period", strategy_params.get("breakout_donchian", 18))
+    render_donchian_channel_chart(prices, period=dc_period)

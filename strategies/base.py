@@ -6,15 +6,23 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from datetime import date
+from enum import Enum
 
 import pandas as pd
 
 
+class TradeAction(Enum):
+    """매매 방향"""
+    BUY = "buy"
+    SELL = "sell"
+
+
 @dataclass
 class TradeSignal:
-    """매수 신호"""
-    date: date              # 매수일
-    amount: float           # 투자금액 (원)
+    """매매 신호"""
+    date: date              # 매매일
+    amount: float           # 투자금액 (원), SELL 시 청산 비율 (0.0~1.0)
+    action: TradeAction = TradeAction.BUY  # 기본값 BUY (기존 전략 호환)
 
 
 class Strategy(ABC):
