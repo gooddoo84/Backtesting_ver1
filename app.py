@@ -6,11 +6,21 @@ import streamlit as st
 from config.settings import BENCHMARK_NAME, BENCHMARK_TICKER, ETF_LIST
 from data.loader import get_trading_days, load_price_data
 from engine.backtester import run_backtest, run_multiple_backtests
+from engine.trade_analyzer import calculate_trade_stats, extract_trades
 from strategies import get_strategy
 from strategies.base import Strategy
+from ui.active_trading import (
+    render_normalized_equity_chart,
+    render_trade_log,
+    render_trade_pnl_chart,
+    render_trade_stats_table,
+)
 from ui.chart import render_cumulative_return_chart, render_donchian_channel_chart
 from ui.sidebar import render_sidebar
 from ui.summary import render_summary_table
+
+# 활성 매매 전략 ID 목록
+ACTIVE_STRATEGY_IDS = {"breakout_trend", "donchian_trend"}
 
 # 페이지 설정
 st.set_page_config(
@@ -78,6 +88,33 @@ except Exception:
 # 결과 표시
 render_cumulative_return_chart(results, benchmark_result)
 render_summary_table(results)
+
+# ── 활성 매매 전략 분석 섹션 ──
+active_selected = ACTIVE_STRATEGY_IDS & set(selected_strategies)
+if active_selected:
+    st.divider()
+    st.header("🔍 매매 전략 상세 분석")
+
+    # 자산 성장 곡선 (모든 전략 정규화 비교)
+    render_normalized_equity_chart(results)
+
+    # 매매 성과 통계 + 개별 매매 차트
+    strategy_stats = []
+    for sid in active_selected:
+        strategy = get_strategy(sid)
+        sigs = strategy.generate_signals(
+            prices, investment_amount, trading_days, **strategy_params
+        )
+        trades = extract_trades(sigs, prices)
+        stats = calculate_trade_stats(trades)
+        strategy_stats.append((strategy.name, stats))
+
+        # 개별 매매 손익 차트
+        render_trade_pnl_chart(strategy.name, trades)
+        render_trade_log(strategy.name, trades)
+
+    # 통계 비교 테이블
+    render_trade_stats_table(strategy_stats)
 
 # 돈치안 채널 그래프 (관련 전략 선택 시)
 donchian_strategies = {"breakout_trend", "donchian_trend"}
