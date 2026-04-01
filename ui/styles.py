@@ -274,10 +274,15 @@ def inject_custom_css() -> None:
         background-color: #000000 !important;
         border-color: #6b7280 !important;
         color: #d1d5db !important;
+        -webkit-text-fill-color: #d1d5db !important;
         min-height: 26px !important;
         height: 26px !important;
         padding: 0 6px !important;
         font-size: 0.72rem !important;
+    }
+    .stDateInput input::placeholder {
+        color: #d1d5db !important;
+        -webkit-text-fill-color: #d1d5db !important;
     }
     .stDateInput svg { fill: #d1d5db !important; }
 
