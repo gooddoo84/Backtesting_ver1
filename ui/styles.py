@@ -25,7 +25,7 @@ RISK_COLORS: dict[str, str] = {
 # ── Plotly 차트 레이아웃 ──
 PLOTLY_LAYOUT = dict(
     paper_bgcolor="rgba(0,0,0,0)",
-    plot_bgcolor="#2a2e37",
+    plot_bgcolor="#111111",
     font=dict(color="#ffffff", family="Pretendard, -apple-system, sans-serif", size=12),
     xaxis=dict(
         gridcolor="rgba(255,255,255,0.08)",
@@ -63,7 +63,7 @@ def inject_custom_css() -> None:
     @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css');
 
     .stApp {
-        background: #2a2e37;
+        background: #000000;
         color: #ffffff;
         font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
     }
@@ -111,7 +111,7 @@ def inject_custom_css() -> None:
         border: 2px solid #4b5563;
         border-bottom: none;
         border-radius: 12px 12px 0 0;
-        background: #2a2e37;
+        background: #000000;
         margin-right: 4px;
     }
     .stTabs [data-baseweb="tab"]:hover {
@@ -119,7 +119,7 @@ def inject_custom_css() -> None:
     }
     .stTabs [aria-selected="true"] {
         color: #34d399 !important;
-        background: #363b44 !important;
+        background: #111111 !important;
         border-color: #34d399 !important;
         border-bottom: 2px solid #363b44 !important;
         position: relative;
@@ -132,7 +132,7 @@ def inject_custom_css() -> None:
         display: none;
     }
     .stTabs [data-baseweb="tab-panel"] {
-        background: #363b44;
+        background: #111111;
         border: 2px solid #34d399;
         border-top: none;
         border-radius: 0 12px 12px 12px;
@@ -148,7 +148,7 @@ def inject_custom_css() -> None:
         margin-bottom: 1rem;
     }
     .kpi-card {
-        background: #363b44;
+        background: #111111;
         border: 1px solid #4b5563;
         border-radius: 10px;
         padding: 0.9rem 1rem;
@@ -270,7 +270,7 @@ def inject_custom_css() -> None:
 
     /* ── Streamlit 요소 보정 ── */
     div[data-testid="stExpander"] {
-        background: #363b44;
+        background: #111111;
         border: 1px solid #4b5563;
         border-radius: 8px;
     }
@@ -285,11 +285,11 @@ def inject_custom_css() -> None:
     hr { border-color: #4b5563; }
 
     ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #2a2e37; }
+    ::-webkit-scrollbar-track { background: #000000; }
     ::-webkit-scrollbar-thumb { background: #6b7280; border-radius: 3px; }
 
     #MainMenu { visibility: hidden; }
-    header[data-testid="stHeader"] { background: #2a2e37; }
+    header[data-testid="stHeader"] { background: #000000; }
     footer { visibility: hidden; }
     </style>
     """, unsafe_allow_html=True)
