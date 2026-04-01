@@ -20,7 +20,7 @@ def render_summary_table(results: list[BacktestResult]) -> None:
             "최종 평가": format_krw(r.final_value),
             "수익률": format_percent(r.cumulative_return),
             "CAGR": format_percent(r.cagr),
-            "MDD": format_percent(-r.mdd) if r.mdd > 0 else format_percent(r.mdd),
+            "최대낙폭(MDD)": format_percent(-r.mdd) if r.mdd > 0 else format_percent(r.mdd),
             "매수 횟수": format_number(r.trade_count),
         })
 

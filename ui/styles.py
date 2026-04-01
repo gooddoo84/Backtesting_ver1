@@ -2,16 +2,16 @@ from __future__ import annotations
 
 import streamlit as st
 
-# ── 전략별 고정 색상 팔레트 ──
+# ── 전략별 고정 색상 팔레트 (밝은 톤) ──
 STRATEGY_COLORS: dict[str, str] = {
-    "dca_weekly": "#2196F3",
-    "dca_monthly": "#1976D2",
-    "lump_sum": "#00BCD4",
-    "dip_buying": "#FF9800",
-    "momentum": "#9C27B0",
-    "value_avg": "#4CAF50",
-    "breakout_trend": "#E91E63",
-    "donchian_trend": "#F44336",
+    "dca_weekly": "#60a5fa",
+    "dca_monthly": "#818cf8",
+    "lump_sum": "#22d3ee",
+    "dip_buying": "#fbbf24",
+    "momentum": "#c084fc",
+    "value_avg": "#34d399",
+    "breakout_trend": "#fb7185",
+    "donchian_trend": "#f87171",
 }
 
 BENCHMARK_COLOR = "#616161"
@@ -68,53 +68,17 @@ def inject_custom_css() -> None:
         font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
     }
 
-    /* ── 사이드바 ── */
-    section[data-testid="stSidebar"] {
-        background: #21252b;
-        border-right: 1px solid #333842;
-    }
-    section[data-testid="stSidebar"] .stMarkdown h1,
-    section[data-testid="stSidebar"] .stMarkdown h2,
-    section[data-testid="stSidebar"] .stMarkdown h3 {
-        color: #f3f4f6;
-    }
-    section[data-testid="stSidebar"] .stMarkdown p,
-    section[data-testid="stSidebar"] .stMarkdown strong {
-        color: #e5e7eb !important;
-    }
-    section[data-testid="stSidebar"] [data-testid="stWidgetLabel"] p {
-        color: #d1d5db !important;
-        font-size: 0.85rem !important;
-    }
-    section[data-testid="stSidebar"] .stCheckbox label span {
-        color: #e5e7eb !important;
-    }
-    section[data-testid="stSidebar"] [data-testid="stCaptionContainer"] p {
-        color: #9ca3af !important;
-        font-size: 0.75rem !important;
-        text-transform: uppercase;
-        letter-spacing: 0.06em;
-        font-weight: 600;
-    }
+    /* ── 사이드바 숨김 ── */
+    section[data-testid="stSidebar"] { display: none; }
+    button[data-testid="stSidebarCollapsedControl"] { display: none; }
 
-    /* ── 메인 헤더 ── */
-    .main-header {
-        background: #21252b;
-        padding: 1.2rem 1.5rem;
-        border-radius: 10px;
-        border: 1px solid #333842;
-        margin-bottom: 1rem;
-    }
-    .main-header h1 {
-        font-size: 1.5rem;
+    /* ── 보드 타이틀 ── */
+    .board-title {
+        font-size: 1.6rem;
         font-weight: 700;
         color: #f3f4f6;
-        margin: 0;
-    }
-    .main-header .header-sub {
-        color: #9ca3af;
-        margin: 0.2rem 0 0 0;
-        font-size: 0.85rem;
+        padding: 0.8rem 0 0.3rem 0;
+        letter-spacing: -0.01em;
     }
 
     /* ── KPI 카드 ── */
@@ -211,17 +175,6 @@ def inject_custom_css() -> None:
     footer { visibility: hidden; }
     </style>
     """, unsafe_allow_html=True)
-
-
-def render_header(ticker_name: str, period_str: str) -> None:
-    """메인 헤더."""
-    st.markdown(
-        f'<div class="main-header">'
-        f'<h1>Backtesting Board</h1>'
-        f'<p class="header-sub">{ticker_name} &middot; {period_str}</p>'
-        f'</div>',
-        unsafe_allow_html=True,
-    )
 
 
 def render_kpi_cards(results: list) -> None:
