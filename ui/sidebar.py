@@ -22,7 +22,6 @@ from config.settings import (
     STRATEGY_META,
 )
 from strategies import get_all_strategies
-from ui.styles import RISK_COLORS, STRATEGY_COLORS
 
 
 def _render_strategy_selector(strategies: dict) -> list[str]:
@@ -49,11 +48,9 @@ def _render_strategy_selector(strategies: dict) -> list[str]:
         for sid in sids:
             s = strategies[sid]
             meta = STRATEGY_META.get(sid, {})
-            icon = meta.get("icon", "📌")
             short_desc = meta.get("short", "")
-            risk = meta.get("risk", "")
 
-            label = f"{icon} {s.name}  ·  {short_desc}"
+            label = f"{s.name} — {short_desc}" if short_desc else s.name
             checked = st.checkbox(
                 label,
                 value=sid in defaults,

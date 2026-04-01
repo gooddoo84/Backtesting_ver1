@@ -22,33 +22,32 @@ RISK_COLORS: dict[str, str] = {
     "높음": "#F44336",
 }
 
-# ── Plotly 다크 차트 레이아웃 ──
+# ── Plotly 차트 레이아웃 ──
 PLOTLY_LAYOUT = dict(
     paper_bgcolor="rgba(0,0,0,0)",
-    plot_bgcolor="#0d1117",
-    font=dict(color="#c9d1d9", family="Pretendard, -apple-system, sans-serif", size=12),
+    plot_bgcolor="#1e222a",
+    font=dict(color="#d1d5db", family="Pretendard, -apple-system, sans-serif", size=12),
     xaxis=dict(
-        gridcolor="rgba(48,54,61,0.6)",
-        zerolinecolor="rgba(48,54,61,0.8)",
+        gridcolor="rgba(55,65,81,0.5)",
+        zerolinecolor="rgba(55,65,81,0.7)",
         tickfont=dict(size=11),
     ),
     yaxis=dict(
-        gridcolor="rgba(48,54,61,0.6)",
-        zerolinecolor="rgba(48,54,61,0.8)",
+        gridcolor="rgba(55,65,81,0.5)",
+        zerolinecolor="rgba(55,65,81,0.7)",
         tickfont=dict(size=11),
     ),
     hoverlabel=dict(
-        bgcolor="#161b22",
-        bordercolor="#30363d",
+        bgcolor="#1e222a",
+        bordercolor="#374151",
         font_size=13,
-        font_color="#c9d1d9",
+        font_color="#e5e7eb",
     ),
 )
 
-# 차트 공통 범례 스타일 (개별 차트에서 위치와 합쳐서 사용)
 LEGEND_STYLE = dict(
     bgcolor="rgba(0,0,0,0)",
-    font=dict(color="#c9d1d9", size=12),
+    font=dict(color="#d1d5db", size=12),
     orientation="h",
     yanchor="bottom",
     y=1.02,
@@ -58,48 +57,62 @@ LEGEND_STYLE = dict(
 
 
 def inject_custom_css() -> None:
-    """Bloomberg/TradingView 스타일 다크 금융 대시보드 CSS."""
+    """다크 금융 대시보드 CSS (밝은 톤 조정)."""
     st.markdown("""
     <style>
     @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css');
 
     .stApp {
-        background: #0d1117;
-        color: #c9d1d9;
+        background: #1a1d23;
+        color: #e5e7eb;
         font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
     }
 
     /* ── 사이드바 ── */
     section[data-testid="stSidebar"] {
-        background: #161b22;
-        border-right: 1px solid #21262d;
+        background: #21252b;
+        border-right: 1px solid #333842;
     }
     section[data-testid="stSidebar"] .stMarkdown h1,
     section[data-testid="stSidebar"] .stMarkdown h2,
     section[data-testid="stSidebar"] .stMarkdown h3 {
-        color: #e6edf3;
+        color: #f3f4f6;
+    }
+    section[data-testid="stSidebar"] .stMarkdown p,
+    section[data-testid="stSidebar"] .stMarkdown strong {
+        color: #e5e7eb !important;
     }
     section[data-testid="stSidebar"] [data-testid="stWidgetLabel"] p {
-        color: #8b949e !important;
-        font-size: 0.82rem !important;
+        color: #d1d5db !important;
+        font-size: 0.85rem !important;
+    }
+    section[data-testid="stSidebar"] .stCheckbox label span {
+        color: #e5e7eb !important;
+    }
+    section[data-testid="stSidebar"] [data-testid="stCaptionContainer"] p {
+        color: #9ca3af !important;
+        font-size: 0.75rem !important;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        font-weight: 600;
     }
 
     /* ── 메인 헤더 ── */
     .main-header {
-        background: #161b22;
+        background: #21252b;
         padding: 1.2rem 1.5rem;
         border-radius: 10px;
-        border: 1px solid #21262d;
+        border: 1px solid #333842;
         margin-bottom: 1rem;
     }
     .main-header h1 {
         font-size: 1.5rem;
         font-weight: 700;
-        color: #e6edf3;
+        color: #f3f4f6;
         margin: 0;
     }
     .main-header .header-sub {
-        color: #8b949e;
+        color: #9ca3af;
         margin: 0.2rem 0 0 0;
         font-size: 0.85rem;
     }
@@ -112,8 +125,8 @@ def inject_custom_css() -> None:
         margin-bottom: 1rem;
     }
     .kpi-card {
-        background: #161b22;
-        border: 1px solid #21262d;
+        background: #21252b;
+        border: 1px solid #333842;
         border-radius: 10px;
         padding: 0.9rem 1rem;
         position: relative;
@@ -121,7 +134,7 @@ def inject_custom_css() -> None:
     }
     .kpi-label {
         font-size: 0.7rem;
-        color: #8b949e;
+        color: #9ca3af;
         text-transform: uppercase;
         letter-spacing: 0.05em;
         font-weight: 600;
@@ -134,12 +147,12 @@ def inject_custom_css() -> None:
     }
     .kpi-sub {
         font-size: 0.78rem;
-        color: #8b949e;
+        color: #9ca3af;
         margin-top: 0.25rem;
     }
-    .kpi-positive { color: #3fb950; }
-    .kpi-negative { color: #f85149; }
-    .kpi-neutral  { color: #c9d1d9; }
+    .kpi-positive { color: #34d399; }
+    .kpi-negative { color: #f87171; }
+    .kpi-neutral  { color: #e5e7eb; }
 
     /* ── 전략 칩 ── */
     .chip-container {
@@ -157,7 +170,7 @@ def inject_custom_css() -> None:
         font-size: 0.78rem;
         font-weight: 500;
         border: 1px solid;
-        background: rgba(0,0,0,0.2);
+        background: rgba(0,0,0,0.15);
     }
     .chip-dot {
         width: 6px;
@@ -170,82 +183,31 @@ def inject_custom_css() -> None:
     .section-header {
         font-size: 1rem;
         font-weight: 600;
-        color: #e6edf3;
+        color: #f3f4f6;
         padding: 0.5rem 0 0.3rem 0;
-        border-bottom: 1px solid #21262d;
+        border-bottom: 1px solid #333842;
         margin: 1rem 0 0.6rem 0;
     }
 
-    /* ── 스타일드 테이블 ── */
-    .styled-table {
-        width: 100%;
-        border-collapse: separate;
-        border-spacing: 0;
-        background: #161b22;
-        border-radius: 10px;
-        overflow: hidden;
-        border: 1px solid #21262d;
-        font-size: 0.85rem;
-    }
-    .styled-table thead th {
-        background: #0d1117;
-        color: #8b949e;
-        font-weight: 600;
-        font-size: 0.72rem;
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
-        padding: 0.65rem 0.75rem;
-        text-align: right;
-        border-bottom: 1px solid #21262d;
-    }
-    .styled-table thead th:first-child {
-        text-align: left;
-    }
-    .styled-table tbody td {
-        padding: 0.6rem 0.75rem;
-        border-bottom: 1px solid #21262d;
-        text-align: right;
-        color: #c9d1d9;
-    }
-    .styled-table tbody td:first-child {
-        text-align: left;
-        font-weight: 600;
-        color: #e6edf3;
-    }
-    .styled-table tbody tr:last-child td {
-        border-bottom: none;
-    }
-    .styled-table tbody tr:hover {
-        background: rgba(56,139,253,0.04);
-    }
-    .td-positive { color: #3fb950 !important; }
-    .td-negative { color: #f85149 !important; }
-
     /* ── Streamlit 요소 보정 ── */
-    .stSelectbox > div > div,
-    .stMultiSelect > div > div {
-        background-color: #0d1117 !important;
-        border-color: #21262d !important;
-        color: #c9d1d9 !important;
-    }
     div[data-testid="stExpander"] {
-        background: #161b22;
-        border: 1px solid #21262d;
+        background: #21252b;
+        border: 1px solid #333842;
         border-radius: 8px;
     }
     .stPlotlyChart {
         border-radius: 10px;
         overflow: hidden;
-        border: 1px solid #21262d;
+        border: 1px solid #333842;
     }
-    hr { border-color: #21262d; }
+    hr { border-color: #333842; }
 
     ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #0d1117; }
-    ::-webkit-scrollbar-thumb { background: #30363d; border-radius: 3px; }
+    ::-webkit-scrollbar-track { background: #1a1d23; }
+    ::-webkit-scrollbar-thumb { background: #4b5563; border-radius: 3px; }
 
     #MainMenu { visibility: hidden; }
-    header[data-testid="stHeader"] { background: #0d1117; }
+    header[data-testid="stHeader"] { background: #1a1d23; }
     footer { visibility: hidden; }
     </style>
     """, unsafe_allow_html=True)
@@ -255,7 +217,7 @@ def render_header(ticker_name: str, period_str: str) -> None:
     """메인 헤더."""
     st.markdown(
         f'<div class="main-header">'
-        f'<h1>📊 Backtesting Board</h1>'
+        f'<h1>Backtesting Board</h1>'
         f'<p class="header-sub">{ticker_name} &middot; {period_str}</p>'
         f'</div>',
         unsafe_allow_html=True,
@@ -271,8 +233,7 @@ def render_kpi_cards(results: list) -> None:
     for r in results:
         ret_cls = "kpi-positive" if r.cumulative_return > 0 else "kpi-negative"
         cagr_cls = "kpi-positive" if r.cagr > 0 else "kpi-negative"
-        color = STRATEGY_COLORS.get(r.strategy_id, "#8b949e")
-        # MDD는 양수로 계산됨 (15.3 = -15.3% 낙폭)
+        color = STRATEGY_COLORS.get(r.strategy_id, "#9ca3af")
         mdd_display = f"-{r.mdd:.1f}" if r.mdd > 0 else f"{r.mdd:.1f}"
 
         cards_html += (
@@ -283,7 +244,7 @@ def render_kpi_cards(results: list) -> None:
             f'<div class="kpi-value {ret_cls}">{r.cumulative_return:+.1f}%</div>'
             f'<div class="kpi-sub">'
             f'CAGR <span class="{cagr_cls}">{r.cagr:+.1f}%</span>'
-            f' · MDD <span class="kpi-negative">{mdd_display}%</span>'
+            f' &middot; MDD <span class="kpi-negative">{mdd_display}%</span>'
             f'</div>'
             f'</div>'
         )
@@ -299,7 +260,7 @@ def render_strategy_chips(selected_ids: list[str], strategies: dict) -> None:
     chips_html = ""
     for sid in selected_ids:
         name = strategies[sid].name if sid in strategies else sid
-        color = STRATEGY_COLORS.get(sid, "#8b949e")
+        color = STRATEGY_COLORS.get(sid, "#9ca3af")
         chips_html += (
             f'<span class="strategy-chip" style="color:{color};border-color:{color};">'
             f'<span class="chip-dot" style="background:{color};"></span>'

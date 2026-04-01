@@ -25,7 +25,7 @@ def render_normalized_equity_chart(results: list[BacktestResult]) -> None:
             if result.total_invested > 0 else base
             for s in result.snapshots
         ]
-        color = STRATEGY_COLORS.get(result.strategy_id, "#c9d1d9")
+        color = STRATEGY_COLORS.get(result.strategy_id, "#d1d5db")
 
         fig.add_trace(go.Scatter(
             x=dates, y=values,
@@ -35,13 +35,12 @@ def render_normalized_equity_chart(results: list[BacktestResult]) -> None:
             hovertemplate="%{x}<br>%{fullData.name}: %{y:,.0f}원<extra></extra>",
         ))
 
-    # 기준선
     if results and results[0].snapshots:
         dates = [results[0].snapshots[0].date, results[0].snapshots[-1].date]
         fig.add_trace(go.Scatter(
             x=dates, y=[1_000_000, 1_000_000],
             mode="lines", name="기준 (100만원)",
-            line=dict(dash="dot", color="#484f58", width=1),
+            line=dict(dash="dot", color="#6b7280", width=1),
         ))
 
     fig.update_layout(
@@ -62,49 +61,27 @@ def render_normalized_equity_chart(results: list[BacktestResult]) -> None:
 def render_trade_stats_table(
     strategy_stats: list[tuple[str, TradeStats]],
 ) -> None:
-    """매매 성과 통계 HTML 테이블."""
+    """매매 성과 통계 테이블."""
     if not strategy_stats:
         return
 
-    rows_html = ""
+    rows = []
     for name, s in strategy_stats:
-        wr_cls = "td-positive" if s.win_rate > 50 else "td-negative" if s.win_rate < 50 else ""
-        pf_cls = "td-positive" if s.profit_factor > 1 else "td-negative"
+        rows.append({
+            "전략": name,
+            "총 매매": f"{s.total_trades}회",
+            "롱/숏": f"{s.long_trades}/{s.short_trades}",
+            "승률": format_percent(s.win_rate),
+            "평균 수익률": format_percent(s.avg_win_pct),
+            "평균 손실률": format_percent(s.avg_loss_pct),
+            "P.Factor": format_number(s.profit_factor, 2),
+            "기대값": format_krw(s.expectancy),
+            "보유일": f"{s.avg_holding_days:.1f}일",
+        })
 
-        rows_html += f"""
-        <tr>
-            <td>{name}</td>
-            <td>{s.total_trades}회</td>
-            <td>{s.long_trades}/{s.short_trades}</td>
-            <td class="{wr_cls}">{format_percent(s.win_rate)}</td>
-            <td class="td-positive">{format_percent(s.avg_win_pct)}</td>
-            <td class="td-negative">{format_percent(s.avg_loss_pct)}</td>
-            <td class="{pf_cls}">{format_number(s.profit_factor, 2)}</td>
-            <td>{format_krw(s.expectancy)}</td>
-            <td>{s.avg_holding_days:.1f}일</td>
-        </tr>
-        """
-
-    st.markdown(f"""
-    <table class="styled-table">
-        <thead>
-            <tr>
-                <th>전략</th>
-                <th>매매수</th>
-                <th>롱/숏</th>
-                <th>승률</th>
-                <th>평균 수익률</th>
-                <th>평균 손실률</th>
-                <th>P.Factor</th>
-                <th>기대값</th>
-                <th>보유일</th>
-            </tr>
-        </thead>
-        <tbody>
-            {rows_html}
-        </tbody>
-    </table>
-    """, unsafe_allow_html=True)
+    df = pd.DataFrame(rows)
+    st.subheader("매매 전략 성과 분석")
+    st.dataframe(df, use_container_width=True, hide_index=True)
 
 
 def render_trade_pnl_chart(
@@ -116,7 +93,7 @@ def render_trade_pnl_chart(
         return
 
     pnls = [t.pnl for t in trades]
-    colors = ["#3fb950" if p > 0 else "#f85149" for p in pnls]
+    colors = ["#34d399" if p > 0 else "#f87171" for p in pnls]
 
     fig = go.Figure()
     fig.add_trace(go.Bar(
@@ -136,7 +113,7 @@ def render_trade_pnl_chart(
         customdata=[(t.entry_date, t.exit_date, t.direction, t.return_pct) for t in trades],
     ))
 
-    fig.add_hline(y=0, line_dash="dot", line_color="#484f58", line_width=1)
+    fig.add_hline(y=0, line_dash="dot", line_color="#6b7280", line_width=1)
 
     fig.update_layout(
         title=dict(text=f"{strategy_name} — 매매별 손익", font=dict(size=14)),
@@ -156,45 +133,23 @@ def render_trade_log(
     strategy_name: str,
     trades: list[TradeRecord],
 ) -> None:
-    """개별 매매 기록 테이블 (접을 수 있는 expander)."""
+    """개별 매매 기록 테이블."""
     if not trades:
         return
 
     with st.expander(f"{strategy_name} — 매매 기록 ({len(trades)}건)", expanded=False):
-        rows_html = ""
+        rows = []
         for i, t in enumerate(trades, 1):
-            pnl_cls = "td-positive" if t.pnl > 0 else "td-negative"
-            rows_html += f"""
-            <tr>
-                <td style="text-align:center;">{i}</td>
-                <td style="text-align:center;">{t.direction}</td>
-                <td>{t.entry_date}</td>
-                <td>{t.exit_date}</td>
-                <td>{format_krw(t.entry_price)}</td>
-                <td>{format_krw(t.exit_price)}</td>
-                <td class="{pnl_cls}">{format_krw(t.pnl)}</td>
-                <td class="{pnl_cls}">{format_percent(t.return_pct)}</td>
-                <td style="text-align:center;">{t.holding_days}일</td>
-            </tr>
-            """
-
-        st.markdown(f"""
-        <table class="styled-table">
-            <thead>
-                <tr>
-                    <th style="text-align:center;">#</th>
-                    <th style="text-align:center;">방향</th>
-                    <th>진입일</th>
-                    <th>청산일</th>
-                    <th>진입가</th>
-                    <th>청산가</th>
-                    <th>손익</th>
-                    <th>수익률</th>
-                    <th style="text-align:center;">보유일</th>
-                </tr>
-            </thead>
-            <tbody>
-                {rows_html}
-            </tbody>
-        </table>
-        """, unsafe_allow_html=True)
+            rows.append({
+                "#": i,
+                "방향": t.direction,
+                "진입일": str(t.entry_date),
+                "청산일": str(t.exit_date),
+                "진입가": format_krw(t.entry_price),
+                "청산가": format_krw(t.exit_price),
+                "손익": format_krw(t.pnl),
+                "수익률": format_percent(t.return_pct),
+                "보유일": f"{t.holding_days}일",
+            })
+        df = pd.DataFrame(rows)
+        st.dataframe(df, use_container_width=True, hide_index=True)
