@@ -96,7 +96,7 @@ def render_trade_pnl_chart(
         return
 
     pnls = [t.pnl for t in trades]
-    colors = ["#34d399" if p > 0 else "#6ee7b7" for p in pnls]
+    colors = ["#34d399" if p > 0 else "#f87171" for p in pnls]
 
     fig = go.Figure()
     fig.add_trace(go.Bar(

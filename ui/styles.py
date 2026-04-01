@@ -10,8 +10,8 @@ STRATEGY_COLORS: dict[str, str] = {
     "dip_buying": "#fbbf24",
     "momentum": "#c084fc",
     "value_avg": "#34d399",
-    "breakout_trend": "#2dd4bf",
-    "donchian_trend": "#6ee7b7",
+    "breakout_trend": "#fb7185",
+    "donchian_trend": "#f87171",
 }
 
 BENCHMARK_COLOR = "#9ca3af"
@@ -185,7 +185,7 @@ def inject_custom_css() -> None:
         margin-top: 0.25rem;
     }
     .kpi-positive { color: #34d399; }
-    .kpi-negative { color: #6ee7b7; }
+    .kpi-negative { color: #f87171; }
     .kpi-neutral  { color: #ffffff; }
 
     /* ── 전략 칩 ── */
@@ -224,7 +224,7 @@ def inject_custom_css() -> None:
     }
 
     /* ── 모든 입력 요소: 검은 배경 + 회색 테두리 + 흰 글자 + 절반 높이 ── */
-    .stSelectbox, .stDateInput {
+    .stSelectbox, .stDateInput, .stNumberInput {
         max-width: 70% !important;
     }
     .stSelectbox > div > div,
@@ -240,8 +240,7 @@ def inject_custom_css() -> None:
     }
     .stSelectbox svg { fill: #ffffff !important; }
 
-    .stNumberInput > div > div > input,
-    .stDateInput > div > div > input {
+    .stNumberInput > div > div > input {
         background-color: #000000 !important;
         border-color: #6b7280 !important;
         color: #ffffff !important;
@@ -249,6 +248,10 @@ def inject_custom_css() -> None:
         height: 26px !important;
         padding: 0 6px !important;
         font-size: 0.72rem !important;
+    }
+    .stNumberInput > div > div {
+        background-color: #000000 !important;
+        border-color: #6b7280 !important;
     }
     .stNumberInput > div > div > div > button {
         background-color: #000000 !important;
@@ -262,10 +265,22 @@ def inject_custom_css() -> None:
         width: 10px !important;
         height: 10px !important;
     }
+
     .stDateInput > div > div {
         background-color: #000000 !important;
         border-color: #6b7280 !important;
     }
+    .stDateInput > div > div > input {
+        background-color: #000000 !important;
+        border-color: #6b7280 !important;
+        color: #ffffff !important;
+        min-height: 26px !important;
+        height: 26px !important;
+        padding: 0 6px !important;
+        font-size: 0.72rem !important;
+    }
+    .stDateInput svg { fill: #ffffff !important; }
+
     .stSlider > div > div > div {
         background-color: #6b7280 !important;
     }
