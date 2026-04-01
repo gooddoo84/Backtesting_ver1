@@ -27,7 +27,7 @@ ACTIVE_STRATEGY_IDS = {"breakout_trend", "donchian_trend"}
 
 # 페이지 설정
 st.set_page_config(
-    page_title="ETF 투자 전략 백테스팅",
+    page_title="Backtesting Board",
     page_icon="📊",
     layout="wide",
     initial_sidebar_state="expanded",

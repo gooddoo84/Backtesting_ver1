@@ -7,7 +7,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from engine.portfolio import BacktestResult
-from ui.styles import BENCHMARK_COLOR, PLOTLY_LAYOUT, STRATEGY_COLORS
+from ui.styles import BENCHMARK_COLOR, LEGEND_STYLE, PLOTLY_LAYOUT, STRATEGY_COLORS
 
 
 def render_cumulative_return_chart(
@@ -48,7 +48,7 @@ def render_cumulative_return_chart(
         yaxis_title="수익률 (%)",
         yaxis_ticksuffix="%",
         hovermode="x unified",
-        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
+        legend=LEGEND_STYLE,
         height=480,
         margin=dict(l=50, r=20, t=50, b=40),
         **PLOTLY_LAYOUT,
@@ -96,7 +96,7 @@ def render_donchian_channel_chart(
         yaxis_title="가격",
         yaxis_tickformat=",",
         hovermode="x unified",
-        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
+        legend=LEGEND_STYLE,
         height=400,
         margin=dict(l=50, r=20, t=50, b=40),
         **PLOTLY_LAYOUT,

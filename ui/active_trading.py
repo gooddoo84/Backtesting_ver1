@@ -6,7 +6,7 @@ import streamlit as st
 
 from engine.portfolio import BacktestResult
 from engine.trade_analyzer import TradeRecord, TradeStats
-from ui.styles import PLOTLY_LAYOUT, STRATEGY_COLORS
+from ui.styles import LEGEND_STYLE, PLOTLY_LAYOUT, STRATEGY_COLORS
 from utils.formatting import format_krw, format_number, format_percent
 
 
@@ -50,7 +50,7 @@ def render_normalized_equity_chart(results: list[BacktestResult]) -> None:
         yaxis_title="평가 금액 (원)",
         yaxis_tickformat=",",
         hovermode="x unified",
-        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
+        legend=LEGEND_STYLE,
         height=420,
         margin=dict(l=50, r=20, t=50, b=40),
         **PLOTLY_LAYOUT,

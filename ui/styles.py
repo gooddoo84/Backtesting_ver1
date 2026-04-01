@@ -37,16 +37,23 @@ PLOTLY_LAYOUT = dict(
         zerolinecolor="rgba(48,54,61,0.8)",
         tickfont=dict(size=11),
     ),
-    legend=dict(
-        bgcolor="rgba(0,0,0,0)",
-        font=dict(color="#c9d1d9", size=12),
-    ),
     hoverlabel=dict(
         bgcolor="#161b22",
         bordercolor="#30363d",
         font_size=13,
         font_color="#c9d1d9",
     ),
+)
+
+# 차트 공통 범례 스타일 (개별 차트에서 위치와 합쳐서 사용)
+LEGEND_STYLE = dict(
+    bgcolor="rgba(0,0,0,0)",
+    font=dict(color="#c9d1d9", size=12),
+    orientation="h",
+    yanchor="bottom",
+    y=1.02,
+    xanchor="right",
+    x=1,
 )
 
 
@@ -248,7 +255,7 @@ def render_header(ticker_name: str, period_str: str) -> None:
     """메인 헤더."""
     st.markdown(
         f'<div class="main-header">'
-        f'<h1>📊 ETF 투자 전략 백테스팅</h1>'
+        f'<h1>📊 Backtesting Board</h1>'
         f'<p class="header-sub">{ticker_name} &middot; {period_str}</p>'
         f'</div>',
         unsafe_allow_html=True,
