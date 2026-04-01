@@ -15,6 +15,8 @@ class TradeAction(Enum):
     """매매 방향"""
     BUY = "buy"
     SELL = "sell"
+    SHORT_ENTRY = "short_entry"   # 숏 진입 (하방 베팅)
+    SHORT_EXIT = "short_exit"     # 숏 청산
 
 
 @dataclass

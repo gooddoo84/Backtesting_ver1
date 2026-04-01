@@ -32,15 +32,13 @@ def run_backtest(
         prices, investment_amount, trading_days, **strategy_params
     )
 
-    # 매매일 → 신호 매핑 (BUY: 금액 합산, SELL: 비율)
-    buy_map: dict = {}
-    sell_map: dict = {}
+    # 매매일 → 신호 리스트 (여러 액션이 같은 날 발생 가능)
+    signal_by_date: dict = {}
     for sig in signals:
         ts = pd.Timestamp(sig.date)
-        if sig.action == TradeAction.SELL:
-            sell_map[ts] = sig.amount  # 청산 비율 (0.0~1.0)
-        else:
-            buy_map[ts] = buy_map.get(ts, 0.0) + sig.amount
+        if ts not in signal_by_date:
+            signal_by_date[ts] = []
+        signal_by_date[ts].append(sig)
 
     # 포트폴리오 시뮬레이션
     portfolio = Portfolio()
@@ -50,13 +48,16 @@ def run_backtest(
     for dt in trading_days:
         price = close.loc[dt]
 
-        # 매도 처리 (매수보다 먼저 — 손절/익절 우선)
-        if dt in sell_map:
-            portfolio.sell(sell_map[dt], price)
-
-        # 매수 처리
-        if dt in buy_map:
-            portfolio.buy(buy_map[dt], price)
+        if dt in signal_by_date:
+            for sig in signal_by_date[dt]:
+                if sig.action == TradeAction.SELL:
+                    portfolio.sell(sig.amount, price)
+                elif sig.action == TradeAction.SHORT_EXIT:
+                    portfolio.exit_short(sig.amount, price)
+                elif sig.action == TradeAction.SHORT_ENTRY:
+                    portfolio.enter_short(sig.amount, price)
+                elif sig.action == TradeAction.BUY:
+                    portfolio.buy(sig.amount, price)
 
         # 일별 스냅샷 기록
         snapshots.append(PortfolioSnapshot(
