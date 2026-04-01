@@ -212,6 +212,56 @@ def inject_custom_css() -> None:
         margin: 1rem 0 0.6rem 0;
     }
 
+    /* ── 셀렉트박스 얇게 + 글자 작게 ── */
+    .stSelectbox > div > div {
+        min-height: 32px !important;
+        padding: 2px 8px !important;
+        font-size: 0.78rem !important;
+    }
+    .stSelectbox > div > div > div {
+        font-size: 0.78rem !important;
+    }
+    .stNumberInput > div > div > input {
+        min-height: 32px !important;
+        padding: 2px 8px !important;
+        font-size: 0.78rem !important;
+    }
+    .stDateInput > div > div > input {
+        min-height: 32px !important;
+        padding: 2px 8px !important;
+        font-size: 0.78rem !important;
+    }
+
+    /* ── 체크박스 초록 체크 ── */
+    .stCheckbox [data-testid="stCheckbox"] > label > div[role="checkbox"] {
+        border-color: #4b5563 !important;
+    }
+    .stCheckbox [data-testid="stCheckbox"] > label > div[role="checkbox"][aria-checked="true"] {
+        background-color: #34d399 !important;
+        border-color: #34d399 !important;
+    }
+    .stCheckbox [data-testid="stCheckbox"] > label > div[role="checkbox"][aria-checked="true"] svg {
+        color: #ffffff !important;
+    }
+
+    /* ── 버전 표시 ── */
+    .version-badge {
+        font-size: 0.7rem;
+        color: #9ca3af;
+        font-weight: 500;
+        letter-spacing: 0.02em;
+    }
+
+    /* ── 라이센스 푸터 ── */
+    .license-footer {
+        text-align: center;
+        padding: 1.5rem 0 1rem 0;
+        font-size: 0.72rem;
+        color: #6b7280;
+        border-top: 1px solid #4b5563;
+        margin-top: 2rem;
+    }
+
     /* ── Streamlit 요소 보정 ── */
     div[data-testid="stExpander"] {
         background: #363b44;
