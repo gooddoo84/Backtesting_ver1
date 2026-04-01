@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 # Design Ref: §4.9 — 요약 지표 테이블
 # Plan SC: 요약 지표 테이블이 한국식 숫자 포맷으로 정상 출력
 

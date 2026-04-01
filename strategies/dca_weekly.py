@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 # Design Ref: §4.3 — 매주 월요일(weekday==0)인 거래일에 매수
 
 import pandas as pd

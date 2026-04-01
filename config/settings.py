@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 # Design Ref: §4.1 — ETF 목록, 전략 설명, 기본값 상수 관리
 
 # ETF 목록 (ticker → 한글명)

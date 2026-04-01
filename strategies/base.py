@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 # Design Ref: §3.1 — Strategy 추상 클래스 + TradeSignal 정의
 # Plan SC: 모든 전략이 Strategy 추상 클래스를 상속하여 일관된 인터페이스 제공
 

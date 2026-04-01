@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 # Design Ref: §4.7 — 사이드바 UI (ETF 선택, 기간, 전략, 투자금)
 # Plan SC: ETF 선택/기간 변경/전략 변경 시 즉시 결과 갱신
 

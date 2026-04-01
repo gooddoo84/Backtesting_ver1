@@ -1,7 +1,10 @@
 # Design Ref: §4.10 — 거래일 보정 유틸리티
 # Plan SC: 거래일 보정이 정확하게 동작 (휴장일 건너뛰기)
 
+from __future__ import annotations
+
 from datetime import date
+from typing import Optional
 
 import pandas as pd
 
@@ -9,7 +12,7 @@ import pandas as pd
 def adjust_to_trading_day(
     target_date: date,
     trading_days: pd.DatetimeIndex,
-) -> date | None:
+) -> Optional[date]:
     """
     목표일이 비거래일이면 가장 가까운 다음 거래일로 보정한다.
 

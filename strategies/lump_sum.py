@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 # Design Ref: §4.3 — 매년 첫 거래일에 연간 투자금(월투자금x12) 일괄 매수
 
 import pandas as pd

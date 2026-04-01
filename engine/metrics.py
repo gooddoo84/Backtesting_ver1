@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 # Design Ref: §4.6 — 성과 지표 계산 (CAGR, MDD)
 # Plan SC: 요약 지표 테이블 (총 투자금, 평가금액, 수익률, CAGR, MDD, 매수 횟수)
 

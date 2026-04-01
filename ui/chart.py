@@ -1,6 +1,10 @@
 # Design Ref: §4.8 — Plotly 인터랙티브 누적 수익률 비교 그래프
 # Plan SC: 누적 수익률 그래프가 선택된 전략 + S&P 500을 동시 표시
 
+from __future__ import annotations
+
+from typing import Optional
+
 import plotly.graph_objects as go
 import streamlit as st
 
@@ -9,7 +13,7 @@ from engine.portfolio import BacktestResult
 
 def render_cumulative_return_chart(
     results: list[BacktestResult],
-    benchmark_result: BacktestResult | None = None,
+    benchmark_result: Optional[BacktestResult] = None,
 ) -> None:
     """
     Plotly 인터랙티브 누적 수익률 비교 그래프를 렌더링한다.

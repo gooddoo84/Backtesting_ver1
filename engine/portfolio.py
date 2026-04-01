@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 # Design Ref: §4.5 — 포트폴리오 상태 추적
 
 from dataclasses import dataclass, field

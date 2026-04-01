@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 # Design Ref: §4.3 — 최근 고점 대비 threshold% 이상 하락 시 매수
 
 import pandas as pd

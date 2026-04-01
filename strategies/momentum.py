@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 # Design Ref: §4.3 — 종가 > 단기 MA이고 단기 MA > 장기 MA일 때 월 1회 매수
 
 import pandas as pd

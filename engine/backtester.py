@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 # Design Ref: §4.4 — 백테스트 실행 엔진
 # Plan SC: 6가지 전략 모두 독립적으로 백테스트 실행 가능
 

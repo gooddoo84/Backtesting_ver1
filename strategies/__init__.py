@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 # Design Ref: §4.3 — 전략 레지스트리. 전략 ID → 인스턴스 매핑.
 from strategies.base import Strategy
 from strategies.dca_weekly import DCAWeeklyStrategy

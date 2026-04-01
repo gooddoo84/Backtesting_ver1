@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 # Design Ref: §4.3 — 매월 마지막 거래일에 매수
 
 import pandas as pd
