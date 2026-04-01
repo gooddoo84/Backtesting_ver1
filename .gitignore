@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.env
+.env.local
+.venv/
+venv/
+.streamlit/secrets.toml
+.bkit/
+docs/
+*.egg-info/
+dist/
+build/
