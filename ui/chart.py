@@ -10,7 +10,7 @@ from engine.portfolio import BacktestResult
 from ui.styles import BENCHMARK_COLOR, LEGEND_STYLE, PLOTLY_LAYOUT, STRATEGY_COLORS
 
 # 축 제목 흰색 스타일
-_AXIS_TITLE_FONT = dict(color="#ffffff", size=12)
+_AXIS_TITLE_FONT = dict(color="#d1d5db", size=12)
 
 
 def render_cumulative_return_chart(
@@ -46,7 +46,7 @@ def render_cumulative_return_chart(
     fig.add_hline(y=0, line_dash="dot", line_color="#6b7280", line_width=1)
 
     fig.update_layout(
-        title=dict(text="누적 수익률 비교", font=dict(size=15, color="#ffffff")),
+        title=dict(text="누적 수익률 비교", font=dict(size=15, color="#d1d5db")),
         xaxis_title=dict(text="년도", font=_AXIS_TITLE_FONT),
         yaxis_title=dict(text="수익률 (%)", font=_AXIS_TITLE_FONT),
         yaxis_ticksuffix="%",
@@ -94,7 +94,7 @@ def render_donchian_channel_chart(
     ))
 
     fig.update_layout(
-        title=dict(text=f"돈치안 채널 ({period}일)", font=dict(size=15, color="#ffffff")),
+        title=dict(text=f"돈치안 채널 ({period}일)", font=dict(size=15, color="#d1d5db")),
         xaxis_title=dict(text="년도", font=_AXIS_TITLE_FONT),
         yaxis_title=dict(text="가격 (원)", font=_AXIS_TITLE_FONT),
         yaxis_tickformat=",",

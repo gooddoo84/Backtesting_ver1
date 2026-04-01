@@ -10,7 +10,7 @@ from ui.styles import LEGEND_STYLE, PLOTLY_LAYOUT, STRATEGY_COLORS
 from utils.formatting import format_krw, format_number, format_percent
 
 # 축 제목 흰색 스타일
-_AXIS_TITLE_FONT = dict(color="#ffffff", size=12)
+_AXIS_TITLE_FONT = dict(color="#d1d5db", size=12)
 
 
 def render_normalized_equity_chart(results: list[BacktestResult]) -> None:
@@ -47,7 +47,7 @@ def render_normalized_equity_chart(results: list[BacktestResult]) -> None:
         ))
 
     fig.update_layout(
-        title=dict(text="자산 성장 곡선 (100만원 기준)", font=dict(size=15, color="#ffffff")),
+        title=dict(text="자산 성장 곡선 (100만원 기준)", font=dict(size=15, color="#d1d5db")),
         xaxis_title=dict(text="년도", font=_AXIS_TITLE_FONT),
         yaxis_title=dict(text="평가 금액 (원)", font=_AXIS_TITLE_FONT),
         yaxis_tickformat=",",
@@ -119,7 +119,7 @@ def render_trade_pnl_chart(
     fig.add_hline(y=0, line_dash="dot", line_color="#6b7280", line_width=1)
 
     fig.update_layout(
-        title=dict(text=f"{strategy_name} — 매매별 손익", font=dict(size=14, color="#ffffff")),
+        title=dict(text=f"{strategy_name} — 매매별 손익", font=dict(size=14, color="#d1d5db")),
         xaxis_title=dict(text="매매 번호 (#)", font=_AXIS_TITLE_FONT),
         yaxis_title=dict(text="손익 (원)", font=_AXIS_TITLE_FONT),
         yaxis_tickformat=",",

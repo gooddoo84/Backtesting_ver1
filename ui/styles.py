@@ -26,28 +26,28 @@ RISK_COLORS: dict[str, str] = {
 PLOTLY_LAYOUT = dict(
     paper_bgcolor="rgba(0,0,0,0)",
     plot_bgcolor="#111111",
-    font=dict(color="#ffffff", family="Pretendard, -apple-system, sans-serif", size=12),
+    font=dict(color="#d1d5db", family="Pretendard, -apple-system, sans-serif", size=12),
     xaxis=dict(
         gridcolor="rgba(255,255,255,0.08)",
         zerolinecolor="rgba(255,255,255,0.12)",
-        tickfont=dict(size=11, color="#ffffff"),
+        tickfont=dict(size=11, color="#d1d5db"),
     ),
     yaxis=dict(
         gridcolor="rgba(255,255,255,0.08)",
         zerolinecolor="rgba(255,255,255,0.12)",
-        tickfont=dict(size=11, color="#ffffff"),
+        tickfont=dict(size=11, color="#d1d5db"),
     ),
     hoverlabel=dict(
         bgcolor="#363b44",
         bordercolor="#4b5563",
         font_size=13,
-        font_color="#ffffff",
+        font_color="#d1d5db",
     ),
 )
 
 LEGEND_STYLE = dict(
     bgcolor="rgba(0,0,0,0)",
-    font=dict(color="#ffffff", size=12),
+    font=dict(color="#d1d5db", size=12),
     orientation="h",
     yanchor="bottom",
     y=1.02,
@@ -64,7 +64,7 @@ def inject_custom_css() -> None:
 
     .stApp {
         background: #000000;
-        color: #ffffff;
+        color: #d1d5db;
         font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
     }
 
@@ -83,12 +83,12 @@ def inject_custom_css() -> None:
     .board-title {
         font-size: 1.6rem;
         font-weight: 700;
-        color: #ffffff;
+        color: #d1d5db;
         letter-spacing: -0.01em;
     }
     .board-powered {
         font-size: 0.8rem;
-        color: #ffffff;
+        color: #d1d5db;
         font-weight: 400;
     }
 
@@ -96,17 +96,17 @@ def inject_custom_css() -> None:
     .stMarkdown, .stMarkdown p, .stMarkdown h1, .stMarkdown h2,
     .stMarkdown h3, .stMarkdown h4, .stMarkdown strong, .stMarkdown span,
     .stMarkdown li, .stMarkdown label {
-        color: #ffffff !important;
+        color: #d1d5db !important;
     }
     [data-testid="stWidgetLabel"] p {
-        color: #ffffff !important;
+        color: #d1d5db !important;
         font-size: 0.85rem !important;
     }
     [data-testid="stCaptionContainer"] p {
         color: #d1d5db !important;
     }
     .stCheckbox label span {
-        color: #ffffff !important;
+        color: #d1d5db !important;
     }
     /* ── 탭 스타일 ── */
     .stTabs [data-baseweb="tab-list"] {
@@ -186,7 +186,7 @@ def inject_custom_css() -> None:
     }
     .kpi-positive { color: #34d399; }
     .kpi-negative { color: #f87171; }
-    .kpi-neutral  { color: #ffffff; }
+    .kpi-neutral  { color: #d1d5db; }
 
     /* ── 전략 칩 ── */
     .chip-container {
@@ -217,7 +217,7 @@ def inject_custom_css() -> None:
     .section-header {
         font-size: 1rem;
         font-weight: 600;
-        color: #ffffff;
+        color: #d1d5db;
         padding: 0.5rem 0 0.3rem 0;
         border-bottom: 1px solid #4b5563;
         margin: 1rem 0 0.6rem 0;
@@ -231,19 +231,19 @@ def inject_custom_css() -> None:
     .stSelectbox > div > div > div {
         background-color: #000000 !important;
         border-color: #6b7280 !important;
-        color: #ffffff !important;
+        color: #d1d5db !important;
         min-height: 26px !important;
         height: 26px !important;
         padding: 0 6px !important;
         font-size: 0.72rem !important;
         line-height: 26px !important;
     }
-    .stSelectbox svg { fill: #ffffff !important; }
+    .stSelectbox svg { fill: #d1d5db !important; }
 
     .stNumberInput > div > div > input {
         background-color: #000000 !important;
         border-color: #6b7280 !important;
-        color: #ffffff !important;
+        color: #d1d5db !important;
         min-height: 26px !important;
         height: 26px !important;
         padding: 0 6px !important;
@@ -256,12 +256,12 @@ def inject_custom_css() -> None:
     .stNumberInput > div > div > div > button {
         background-color: #000000 !important;
         border-color: #6b7280 !important;
-        color: #ffffff !important;
+        color: #d1d5db !important;
         height: 13px !important;
         min-height: 13px !important;
     }
     .stNumberInput > div > div > div > button svg {
-        fill: #ffffff !important;
+        fill: #d1d5db !important;
         width: 10px !important;
         height: 10px !important;
     }
@@ -273,19 +273,19 @@ def inject_custom_css() -> None:
     .stDateInput > div > div > input {
         background-color: #000000 !important;
         border-color: #6b7280 !important;
-        color: #ffffff !important;
+        color: #d1d5db !important;
         min-height: 26px !important;
         height: 26px !important;
         padding: 0 6px !important;
         font-size: 0.72rem !important;
     }
-    .stDateInput svg { fill: #ffffff !important; }
+    .stDateInput svg { fill: #d1d5db !important; }
 
     .stSlider > div > div > div {
         background-color: #6b7280 !important;
     }
     .stSlider [data-testid="stThumbValue"] {
-        color: #ffffff !important;
+        color: #d1d5db !important;
     }
 
     /* ── 체크박스 검은색 체크 ── */
@@ -294,7 +294,7 @@ def inject_custom_css() -> None:
     }
     .stCheckbox [data-testid="stCheckbox"] > label > div[role="checkbox"][aria-checked="true"] {
         background-color: transparent !important;
-        border-color: #ffffff !important;
+        border-color: #d1d5db !important;
     }
     .stCheckbox [data-testid="stCheckbox"] > label > div[role="checkbox"][aria-checked="true"] svg {
         color: #000000 !important;
@@ -331,7 +331,7 @@ def inject_custom_css() -> None:
         border-radius: 8px;
     }
     div[data-testid="stExpander"] summary {
-        color: #ffffff !important;
+        color: #d1d5db !important;
     }
     .stPlotlyChart {
         border-radius: 10px;
