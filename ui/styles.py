@@ -249,9 +249,13 @@ def inject_custom_css() -> None:
         padding: 0 6px !important;
         font-size: 0.72rem !important;
     }
-    .stNumberInput > div > div {
+    .stNumberInput > div > div,
+    .stNumberInput > div > div > div {
         background-color: #000000 !important;
         border-color: #6b7280 !important;
+    }
+    .stNumberInput [data-testid="stNumberInputContainer"] {
+        background-color: #000000 !important;
     }
     .stNumberInput > div > div > div > button {
         background-color: #000000 !important;
