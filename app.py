@@ -147,6 +147,6 @@ with tab_regime:
 
 # ── 라이센스 푸터 ──
 st.markdown(
-    '<div class="license-footer">gooddoo-ai</div>',
+    '<div class="license-footer">&copy; gooddoo-ai</div>',
     unsafe_allow_html=True,
 )

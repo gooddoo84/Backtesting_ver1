@@ -254,12 +254,11 @@ def inject_custom_css() -> None:
 
     /* ── 라이센스 푸터 ── */
     .license-footer {
-        text-align: center;
-        padding: 1.5rem 0 1rem 0;
-        font-size: 0.72rem;
-        color: #6b7280;
-        border-top: 1px solid #4b5563;
-        margin-top: 2rem;
+        text-align: right;
+        padding: 3rem 0.5rem 0.5rem 0;
+        font-size: 0.6rem;
+        color: #4b5563;
+        margin-top: 3rem;
     }
 
     /* ── Streamlit 요소 보정 ── */
