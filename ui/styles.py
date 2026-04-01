@@ -286,6 +286,27 @@ def inject_custom_css() -> None:
     }
     .stDateInput svg { fill: #d1d5db !important; }
 
+    /* ── 달력 팝업 다크 스타일 ── */
+    [data-baseweb="calendar"],
+    [data-baseweb="popover"] > div {
+        background-color: #111111 !important;
+        color: #d1d5db !important;
+    }
+    [data-baseweb="calendar"] * {
+        color: #d1d5db !important;
+        background-color: transparent !important;
+    }
+    [data-baseweb="calendar"] [aria-selected="true"] {
+        background-color: #34d399 !important;
+        color: #000000 !important;
+    }
+    [data-baseweb="calendar"] td:hover {
+        background-color: #333333 !important;
+    }
+    [data-baseweb="calendar"] th {
+        color: #9ca3af !important;
+    }
+
     .stSlider > div > div > div {
         background-color: #6b7280 !important;
     }
