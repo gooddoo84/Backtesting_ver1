@@ -243,7 +243,8 @@ def inject_custom_css() -> None:
     .stNumberInput > div > div > input {
         background-color: #000000 !important;
         border-color: #6b7280 !important;
-        color: #d1d5db !important;
+        color: #e5e7eb !important;
+        -webkit-text-fill-color: #e5e7eb !important;
         min-height: 26px !important;
         height: 26px !important;
         padding: 0 6px !important;
