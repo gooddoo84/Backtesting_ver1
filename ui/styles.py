@@ -73,12 +73,23 @@ def inject_custom_css() -> None:
     button[data-testid="stSidebarCollapsedControl"] { display: none; }
 
     /* ── 보드 타이틀 ── */
+    .board-title-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        padding: 0 0 0.3rem 0;
+        margin-top: -1rem;
+    }
     .board-title {
         font-size: 1.6rem;
         font-weight: 700;
         color: #ffffff;
-        padding: 0.8rem 0 0.3rem 0;
         letter-spacing: -0.01em;
+    }
+    .board-powered {
+        font-size: 0.8rem;
+        color: #ffffff;
+        font-weight: 400;
     }
 
     /* ── 글로벌 텍스트 흰색 ── */

@@ -29,7 +29,10 @@ inject_custom_css()
 
 # ── 최상단 타이틀 ──
 st.markdown(
-    '<div class="board-title">AI Powered Asset Analysis Board</div>',
+    '<div class="board-title-row">'
+    '<span class="board-title">AI Powered Asset Analysis Board</span>'
+    '<span class="board-powered">powered by gooddoo-ai</span>'
+    '</div>',
     unsafe_allow_html=True,
 )
 
