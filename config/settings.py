@@ -44,3 +44,62 @@ STRATEGY_DESCRIPTIONS: dict[str, str] = {
     "breakout_trend": "20일 Donchian 채널 상단 돌파 + 거래량 1.5배 + VWAP 위 마감 시 진입. 손절: 진입가-1ATR. 익절: +2R 50%청산, +3R 트레일링.",
     "donchian_trend": "Donchian 채널 + 이동평균 추세추종. 20MA 상승 시 5MA 아래에서 매수, 하락 시 5MA 위에서 매도(인버스). 손익비 2:1.",
 }
+
+# 전략 카드 UI 메타데이터
+STRATEGY_META: dict[str, dict] = {
+    "dca_weekly": {
+        "icon": "📅",
+        "short": "매주 정액 투자",
+        "category": "적립식",
+        "risk": "낮음",
+    },
+    "dca_monthly": {
+        "icon": "🗓️",
+        "short": "매월 정액 투자",
+        "category": "적립식",
+        "risk": "낮음",
+    },
+    "lump_sum": {
+        "icon": "💰",
+        "short": "연초 일시 투자",
+        "category": "적립식",
+        "risk": "중간",
+    },
+    "dip_buying": {
+        "icon": "📉",
+        "short": "하락 시 저점 매수",
+        "category": "타이밍",
+        "risk": "중간",
+    },
+    "momentum": {
+        "icon": "🚀",
+        "short": "추세 추종 매수",
+        "category": "타이밍",
+        "risk": "중간",
+    },
+    "value_avg": {
+        "icon": "⚖️",
+        "short": "가치 평균 투자",
+        "category": "적립식",
+        "risk": "낮음",
+    },
+    "breakout_trend": {
+        "icon": "⚡",
+        "short": "채널 돌파 매매",
+        "category": "액티브",
+        "risk": "높음",
+    },
+    "donchian_trend": {
+        "icon": "🔥",
+        "short": "돈치안 추세 매매",
+        "category": "액티브",
+        "risk": "높음",
+    },
+}
+
+# 카테고리 표시 순서
+STRATEGY_CATEGORIES: list[tuple[str, str]] = [
+    ("적립식", "정기적으로 일정 금액을 투자"),
+    ("타이밍", "시장 상황에 따라 투자 시점 결정"),
+    ("액티브", "적극적 매매로 수익 추구"),
+]

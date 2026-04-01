@@ -1,37 +1,62 @@
 from __future__ import annotations
 
-# Design Ref: §4.9 — 요약 지표 테이블
-# Plan SC: 요약 지표 테이블이 한국식 숫자 포맷으로 정상 출력
-
-import pandas as pd
 import streamlit as st
 
 from engine.portfolio import BacktestResult
+from ui.styles import STRATEGY_COLORS
 from utils.formatting import format_krw, format_number, format_percent
 
 
-def render_summary_table(results: list[BacktestResult]) -> None:
-    """
-    요약 지표 테이블을 Streamlit DataFrame으로 렌더링한다.
+def _val_class(value: float) -> str:
+    if value > 0:
+        return "td-positive"
+    if value < 0:
+        return "td-negative"
+    return ""
 
-    컬럼: 전략명 | 총 투자금 | 최종 평가금액 | 누적 수익률 | CAGR | MDD | 매수 횟수
-    """
+
+def render_summary_table(results: list[BacktestResult]) -> None:
+    """HTML 기반 스타일드 요약 테이블."""
     if not results:
-        st.info("전략을 선택하면 요약 지표가 표시됩니다.")
         return
 
-    rows = []
+    rows_html = ""
     for r in results:
-        rows.append({
-            "전략": r.strategy_name,
-            "총 투자금": format_krw(r.total_invested),
-            "최종 평가금액": format_krw(r.final_value),
-            "누적 수익률": format_percent(r.cumulative_return),
-            "CAGR": format_percent(r.cagr),
-            "MDD": format_percent(r.mdd),
-            "매수 횟수": format_number(r.trade_count),
-        })
+        color = STRATEGY_COLORS.get(r.strategy_id, "#8b949e")
+        ret_cls = _val_class(r.cumulative_return)
+        cagr_cls = _val_class(r.cagr)
 
-    df = pd.DataFrame(rows)
-    st.subheader("📋 전략별 요약 지표")
-    st.dataframe(df, use_container_width=True, hide_index=True)
+        rows_html += f"""
+        <tr>
+            <td>
+                <span style="display:inline-block;width:8px;height:8px;border-radius:50%;
+                             background:{color};margin-right:0.5rem;vertical-align:middle;"></span>
+                {r.strategy_name}
+            </td>
+            <td>{format_krw(r.total_invested)}</td>
+            <td>{format_krw(r.final_value)}</td>
+            <td class="{ret_cls}">{format_percent(r.cumulative_return)}</td>
+            <td class="{cagr_cls}">{format_percent(r.cagr)}</td>
+            <td class="td-negative">{format_percent(r.mdd)}</td>
+            <td>{format_number(r.trade_count)}회</td>
+        </tr>
+        """
+
+    st.markdown(f"""
+    <table class="styled-table">
+        <thead>
+            <tr>
+                <th>전략</th>
+                <th>총 투자금</th>
+                <th>최종 평가</th>
+                <th>수익률</th>
+                <th>CAGR</th>
+                <th>MDD</th>
+                <th>매수</th>
+            </tr>
+        </thead>
+        <tbody>
+            {rows_html}
+        </tbody>
+    </table>
+    """, unsafe_allow_html=True)
