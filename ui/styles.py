@@ -212,53 +212,60 @@ def inject_custom_css() -> None:
         margin: 1rem 0 0.6rem 0;
     }
 
-    /* ── 셀렉트박스 얇게 + 글자 작게 ── */
+    /* ── 셀렉트/입력 폭 70% + 얇게 ── */
+    .stSelectbox, .stDateInput {
+        max-width: 70% !important;
+    }
     .stSelectbox > div > div {
-        min-height: 32px !important;
-        padding: 2px 8px !important;
-        font-size: 0.78rem !important;
+        min-height: 30px !important;
+        padding: 1px 6px !important;
+        font-size: 0.75rem !important;
     }
     .stSelectbox > div > div > div {
-        font-size: 0.78rem !important;
+        font-size: 0.75rem !important;
     }
-    .stNumberInput > div > div > input {
-        min-height: 32px !important;
-        padding: 2px 8px !important;
-        font-size: 0.78rem !important;
-    }
+    .stNumberInput > div > div > input,
     .stDateInput > div > div > input {
-        min-height: 32px !important;
-        padding: 2px 8px !important;
-        font-size: 0.78rem !important;
+        min-height: 30px !important;
+        padding: 1px 6px !important;
+        font-size: 0.75rem !important;
+    }
+    /* 파라미터 숫자 입력 좁게 */
+    .param-row .stNumberInput,
+    .param-row .stSlider {
+        max-width: 120px !important;
     }
 
-    /* ── 체크박스 초록 체크 ── */
+    /* ── 체크박스 검은색 체크 ── */
     .stCheckbox [data-testid="stCheckbox"] > label > div[role="checkbox"] {
-        border-color: #4b5563 !important;
+        border-color: #6b7280 !important;
     }
     .stCheckbox [data-testid="stCheckbox"] > label > div[role="checkbox"][aria-checked="true"] {
-        background-color: #34d399 !important;
-        border-color: #34d399 !important;
+        background-color: transparent !important;
+        border-color: #ffffff !important;
     }
     .stCheckbox [data-testid="stCheckbox"] > label > div[role="checkbox"][aria-checked="true"] svg {
-        color: #ffffff !important;
+        color: #000000 !important;
     }
 
-    /* ── 버전 표시 ── */
-    .version-badge {
-        font-size: 0.7rem;
-        color: #9ca3af;
-        font-weight: 500;
-        letter-spacing: 0.02em;
+    /* ── 카테고리 행 간격 좁게 ── */
+    [data-testid="stHorizontalBlock"] {
+        gap: 0.3rem !important;
+    }
+    [data-testid="stCaptionContainer"] {
+        margin-bottom: -0.3rem !important;
     }
 
-    /* ── 라이센스 푸터 ── */
-    .license-footer {
-        text-align: right;
-        padding: 3rem 0.5rem 0.5rem 0;
-        font-size: 0.6rem;
-        color: #4b5563;
+    /* ── 라이센스 + 버전 푸터 ── */
+    .app-footer {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 1rem;
+        padding: 4rem 0.5rem 0.5rem 0;
         margin-top: 3rem;
+        font-size: 0.58rem;
+        color: #6b7280;
     }
 
     /* ── Streamlit 요소 보정 ── */

@@ -27,10 +27,9 @@ st.set_page_config(
 
 inject_custom_css()
 
-# ── 최상단 타이틀 + 버전 ──
+# ── 최상단 타이틀 ──
 st.markdown(
-    '<div class="board-title">AI Powered Asset Analysis Board'
-    ' <span class="version-badge">v1.0.0</span></div>',
+    '<div class="board-title">AI Powered Asset Analysis Board</div>',
     unsafe_allow_html=True,
 )
 
@@ -145,8 +144,8 @@ with tab_regime:
         unsafe_allow_html=True,
     )
 
-# ── 라이센스 푸터 ──
+# ── 푸터: 라이센스 + 버전 ──
 st.markdown(
-    '<div class="license-footer">&copy; gooddoo-ai</div>',
+    '<div class="app-footer">&copy; gooddoo-ai &nbsp; v1.0.0</div>',
     unsafe_allow_html=True,
 )
