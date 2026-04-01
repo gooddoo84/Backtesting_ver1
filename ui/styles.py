@@ -14,7 +14,7 @@ STRATEGY_COLORS: dict[str, str] = {
     "donchian_trend": "#f87171",
 }
 
-BENCHMARK_COLOR = "#616161"
+BENCHMARK_COLOR = "#9ca3af"
 
 RISK_COLORS: dict[str, str] = {
     "낮음": "#4CAF50",
@@ -25,29 +25,29 @@ RISK_COLORS: dict[str, str] = {
 # ── Plotly 차트 레이아웃 ──
 PLOTLY_LAYOUT = dict(
     paper_bgcolor="rgba(0,0,0,0)",
-    plot_bgcolor="#1e222a",
-    font=dict(color="#d1d5db", family="Pretendard, -apple-system, sans-serif", size=12),
+    plot_bgcolor="#2a2e37",
+    font=dict(color="#ffffff", family="Pretendard, -apple-system, sans-serif", size=12),
     xaxis=dict(
-        gridcolor="rgba(55,65,81,0.5)",
-        zerolinecolor="rgba(55,65,81,0.7)",
-        tickfont=dict(size=11),
+        gridcolor="rgba(255,255,255,0.08)",
+        zerolinecolor="rgba(255,255,255,0.12)",
+        tickfont=dict(size=11, color="#ffffff"),
     ),
     yaxis=dict(
-        gridcolor="rgba(55,65,81,0.5)",
-        zerolinecolor="rgba(55,65,81,0.7)",
-        tickfont=dict(size=11),
+        gridcolor="rgba(255,255,255,0.08)",
+        zerolinecolor="rgba(255,255,255,0.12)",
+        tickfont=dict(size=11, color="#ffffff"),
     ),
     hoverlabel=dict(
-        bgcolor="#1e222a",
-        bordercolor="#374151",
+        bgcolor="#363b44",
+        bordercolor="#4b5563",
         font_size=13,
-        font_color="#e5e7eb",
+        font_color="#ffffff",
     ),
 )
 
 LEGEND_STYLE = dict(
     bgcolor="rgba(0,0,0,0)",
-    font=dict(color="#d1d5db", size=12),
+    font=dict(color="#ffffff", size=12),
     orientation="h",
     yanchor="bottom",
     y=1.02,
@@ -57,14 +57,14 @@ LEGEND_STYLE = dict(
 
 
 def inject_custom_css() -> None:
-    """다크 금융 대시보드 CSS (밝은 톤 조정)."""
+    """금융 대시보드 CSS."""
     st.markdown("""
     <style>
     @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css');
 
     .stApp {
-        background: #1a1d23;
-        color: #e5e7eb;
+        background: #2a2e37;
+        color: #ffffff;
         font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
     }
 
@@ -76,9 +76,68 @@ def inject_custom_css() -> None:
     .board-title {
         font-size: 1.6rem;
         font-weight: 700;
-        color: #f3f4f6;
+        color: #ffffff;
         padding: 0.8rem 0 0.3rem 0;
         letter-spacing: -0.01em;
+    }
+
+    /* ── 글로벌 텍스트 흰색 ── */
+    .stMarkdown, .stMarkdown p, .stMarkdown h1, .stMarkdown h2,
+    .stMarkdown h3, .stMarkdown h4, .stMarkdown strong, .stMarkdown span,
+    .stMarkdown li, .stMarkdown label {
+        color: #ffffff !important;
+    }
+    [data-testid="stWidgetLabel"] p {
+        color: #ffffff !important;
+        font-size: 0.85rem !important;
+    }
+    [data-testid="stCaptionContainer"] p {
+        color: #d1d5db !important;
+    }
+    .stCheckbox label span {
+        color: #ffffff !important;
+    }
+    /* ── 탭 스타일 ── */
+    .stTabs [data-baseweb="tab-list"] {
+        gap: 0;
+        background: transparent;
+        border-bottom: none;
+    }
+    .stTabs [data-baseweb="tab"] {
+        color: #9ca3af;
+        font-size: 1.15rem;
+        font-weight: 600;
+        padding: 0.7rem 1.5rem;
+        border: 2px solid #4b5563;
+        border-bottom: none;
+        border-radius: 12px 12px 0 0;
+        background: #2a2e37;
+        margin-right: 4px;
+    }
+    .stTabs [data-baseweb="tab"]:hover {
+        color: #34d399;
+    }
+    .stTabs [aria-selected="true"] {
+        color: #34d399 !important;
+        background: #363b44 !important;
+        border-color: #34d399 !important;
+        border-bottom: 2px solid #363b44 !important;
+        position: relative;
+        z-index: 1;
+    }
+    .stTabs [data-baseweb="tab-highlight"] {
+        display: none;
+    }
+    .stTabs [data-baseweb="tab-border"] {
+        display: none;
+    }
+    .stTabs [data-baseweb="tab-panel"] {
+        background: #363b44;
+        border: 2px solid #34d399;
+        border-top: none;
+        border-radius: 0 12px 12px 12px;
+        padding: 1.2rem;
+        margin-top: -2px;
     }
 
     /* ── KPI 카드 ── */
@@ -89,8 +148,8 @@ def inject_custom_css() -> None:
         margin-bottom: 1rem;
     }
     .kpi-card {
-        background: #21252b;
-        border: 1px solid #333842;
+        background: #363b44;
+        border: 1px solid #4b5563;
         border-radius: 10px;
         padding: 0.9rem 1rem;
         position: relative;
@@ -98,7 +157,7 @@ def inject_custom_css() -> None:
     }
     .kpi-label {
         font-size: 0.7rem;
-        color: #9ca3af;
+        color: #d1d5db;
         text-transform: uppercase;
         letter-spacing: 0.05em;
         font-weight: 600;
@@ -111,12 +170,12 @@ def inject_custom_css() -> None:
     }
     .kpi-sub {
         font-size: 0.78rem;
-        color: #9ca3af;
+        color: #d1d5db;
         margin-top: 0.25rem;
     }
     .kpi-positive { color: #34d399; }
     .kpi-negative { color: #f87171; }
-    .kpi-neutral  { color: #e5e7eb; }
+    .kpi-neutral  { color: #ffffff; }
 
     /* ── 전략 칩 ── */
     .chip-container {
@@ -134,7 +193,7 @@ def inject_custom_css() -> None:
         font-size: 0.78rem;
         font-weight: 500;
         border: 1px solid;
-        background: rgba(0,0,0,0.15);
+        background: rgba(255,255,255,0.05);
     }
     .chip-dot {
         width: 6px;
@@ -147,31 +206,34 @@ def inject_custom_css() -> None:
     .section-header {
         font-size: 1rem;
         font-weight: 600;
-        color: #f3f4f6;
+        color: #ffffff;
         padding: 0.5rem 0 0.3rem 0;
-        border-bottom: 1px solid #333842;
+        border-bottom: 1px solid #4b5563;
         margin: 1rem 0 0.6rem 0;
     }
 
     /* ── Streamlit 요소 보정 ── */
     div[data-testid="stExpander"] {
-        background: #21252b;
-        border: 1px solid #333842;
+        background: #363b44;
+        border: 1px solid #4b5563;
         border-radius: 8px;
+    }
+    div[data-testid="stExpander"] summary {
+        color: #ffffff !important;
     }
     .stPlotlyChart {
         border-radius: 10px;
         overflow: hidden;
-        border: 1px solid #333842;
+        border: 1px solid #4b5563;
     }
-    hr { border-color: #333842; }
+    hr { border-color: #4b5563; }
 
     ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #1a1d23; }
-    ::-webkit-scrollbar-thumb { background: #4b5563; border-radius: 3px; }
+    ::-webkit-scrollbar-track { background: #2a2e37; }
+    ::-webkit-scrollbar-thumb { background: #6b7280; border-radius: 3px; }
 
     #MainMenu { visibility: hidden; }
-    header[data-testid="stHeader"] { background: #1a1d23; }
+    header[data-testid="stHeader"] { background: #2a2e37; }
     footer { visibility: hidden; }
     </style>
     """, unsafe_allow_html=True)
@@ -186,7 +248,7 @@ def render_kpi_cards(results: list) -> None:
     for r in results:
         ret_cls = "kpi-positive" if r.cumulative_return > 0 else "kpi-negative"
         cagr_cls = "kpi-positive" if r.cagr > 0 else "kpi-negative"
-        color = STRATEGY_COLORS.get(r.strategy_id, "#9ca3af")
+        color = STRATEGY_COLORS.get(r.strategy_id, "#d1d5db")
         mdd_display = f"-{r.mdd:.1f}" if r.mdd > 0 else f"{r.mdd:.1f}"
 
         cards_html += (
@@ -197,7 +259,7 @@ def render_kpi_cards(results: list) -> None:
             f'<div class="kpi-value {ret_cls}">{r.cumulative_return:+.1f}%</div>'
             f'<div class="kpi-sub">'
             f'CAGR <span class="{cagr_cls}">{r.cagr:+.1f}%</span>'
-            f' &middot; MDD <span class="kpi-negative">{mdd_display}%</span>'
+            f' / MDD <span class="kpi-negative">{mdd_display}%</span>'
             f'</div>'
             f'</div>'
         )
@@ -213,7 +275,7 @@ def render_strategy_chips(selected_ids: list[str], strategies: dict) -> None:
     chips_html = ""
     for sid in selected_ids:
         name = strategies[sid].name if sid in strategies else sid
-        color = STRATEGY_COLORS.get(sid, "#9ca3af")
+        color = STRATEGY_COLORS.get(sid, "#d1d5db")
         chips_html += (
             f'<span class="strategy-chip" style="color:{color};border-color:{color};">'
             f'<span class="chip-dot" style="background:{color};"></span>'
@@ -223,9 +285,9 @@ def render_strategy_chips(selected_ids: list[str], strategies: dict) -> None:
     st.markdown(f'<div class="chip-container">{chips_html}</div>', unsafe_allow_html=True)
 
 
-def render_section_header(icon: str, title: str) -> None:
-    """섹션 구분 헤더."""
+def render_section_header(title: str) -> None:
+    """섹션 구분 헤더 (아이콘 없음)."""
     st.markdown(
-        f'<div class="section-header">{icon} {title}</div>',
+        f'<div class="section-header">{title}</div>',
         unsafe_allow_html=True,
     )

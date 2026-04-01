@@ -13,19 +13,14 @@ from ui.active_trading import (
 )
 from ui.chart import render_cumulative_return_chart, render_donchian_channel_chart
 from ui.sidebar import render_backtest_settings
-from ui.styles import (
-    inject_custom_css,
-    render_kpi_cards,
-    render_section_header,
-    render_strategy_chips,
-)
+from ui.styles import inject_custom_css, render_kpi_cards, render_section_header, render_strategy_chips
 from ui.summary import render_summary_table
 
 ACTIVE_STRATEGY_IDS = {"breakout_trend", "donchian_trend"}
 
 st.set_page_config(
     page_title="AI Powered Asset Analysis Board",
-    page_icon="📊",
+    page_icon="",
     layout="wide",
     initial_sidebar_state="collapsed",
 )
@@ -103,17 +98,17 @@ with tab_backtest:
     # ── 결과 영역 ──
     render_kpi_cards(results)
 
-    render_section_header("📈", "누적 수익률")
+    render_section_header("누적 수익률")
     render_cumulative_return_chart(results, benchmark_result)
 
-    render_section_header("📋", "전략별 요약 지표")
+    render_section_header("전략별 요약 지표")
     render_summary_table(results)
 
     # 활성 매매 전략 분석
     active_selected = ACTIVE_STRATEGY_IDS & set(selected_strategies)
     if active_selected:
         st.divider()
-        render_section_header("🔍", "매매 전략 상세 분석")
+        render_section_header("매매 전략 상세 분석")
         render_normalized_equity_chart(results)
 
         strategy_stats = []
@@ -133,7 +128,7 @@ with tab_backtest:
     # 돈치안 채널
     donchian_strategies = {"breakout_trend", "donchian_trend"}
     if donchian_strategies & set(selected_strategies):
-        render_section_header("📊", "돈치안 채널")
+        render_section_header("돈치안 채널")
         dc_period = strategy_params.get("dc_period", strategy_params.get("breakout_donchian", 18))
         render_donchian_channel_chart(prices, period=dc_period)
 
@@ -142,9 +137,8 @@ with tab_backtest:
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 with tab_regime:
     st.markdown(
-        '<div style="text-align:center;padding:4rem 1rem;color:#9ca3af;">'
-        '<div style="font-size:2.5rem;margin-bottom:0.8rem;">🔬</div>'
-        '<div style="font-size:1.1rem;font-weight:600;color:#e5e7eb;">국면분석</div>'
+        '<div style="text-align:center;padding:4rem 1rem;color:#d1d5db;">'
+        '<div style="font-size:1.1rem;font-weight:600;color:#ffffff;">국면분석</div>'
         '<div style="font-size:0.9rem;margin-top:0.4rem;">준비 중입니다</div>'
         '</div>',
         unsafe_allow_html=True,
