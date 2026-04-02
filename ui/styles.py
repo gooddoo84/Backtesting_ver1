@@ -289,7 +289,10 @@ def inject_custom_css() -> None:
         background-color: #000000 !important;
         border-color: #4b5563 !important;
     }
-    .stDateInput > div > div > input {
+    .stDateInput input,
+    .stDateInput > div > div > input,
+    .stDateInput [data-baseweb="input"] input,
+    [data-testid="stDateInput"] input {
         background-color: #000000 !important;
         border-color: #4b5563 !important;
         color: #e5e7eb !important;
@@ -299,9 +302,11 @@ def inject_custom_css() -> None:
         padding: 0 6px !important;
         font-size: 0.72rem !important;
     }
-    .stDateInput input::placeholder {
+    .stDateInput input::placeholder,
+    .stDateInput [data-baseweb="input"] input::placeholder {
         color: #e5e7eb !important;
         -webkit-text-fill-color: #e5e7eb !important;
+        opacity: 1 !important;
     }
     .stDateInput svg { fill: #4b5563 !important; }
 
