@@ -320,11 +320,11 @@ def inject_custom_css() -> None:
         border-color: #4b5563 !important;
         color: #e5e7eb !important;
         -webkit-text-fill-color: #e5e7eb !important;
-        min-height: 26px !important;
-        height: 26px !important;
-        padding: 0 6px !important;
-        font-size: 0.72rem !important;
-        line-height: 26px !important;
+        min-height: 34px !important;
+        height: 34px !important;
+        padding: 0 8px !important;
+        font-size: 0.85rem !important;
+        line-height: 34px !important;
     }
     .stSelectbox svg { fill: #4b5563 !important; }
 
