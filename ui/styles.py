@@ -457,10 +457,19 @@ def inject_custom_css() -> None:
     [data-baseweb="checkbox"] span,
     [data-baseweb="checkbox"] div {
         background-color: transparent !important;
+        border-color: #9ca3af !important;
     }
     [data-baseweb="checkbox"] [aria-checked="true"] ~ span,
-    [data-baseweb="checkbox"] input:checked + div {
+    [data-baseweb="checkbox"] input:checked + div,
+    [data-baseweb="checkbox"] div[aria-checked="true"] {
         background-color: #0891b2 !important;
+        border-color: #0891b2 !important;
+    }
+    /* 체크박스 전체 테두리 강제 */
+    [data-baseweb="checkbox"] > div:first-child {
+        border-color: #9ca3af !important;
+    }
+    [data-baseweb="checkbox"] > div:first-child[aria-checked="true"] {
         border-color: #0891b2 !important;
     }
 
