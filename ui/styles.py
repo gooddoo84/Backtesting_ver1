@@ -326,6 +326,17 @@ def inject_custom_css() -> None:
     }
     .stSlider [role="slider"] {
         background-color: #e5e7eb !important;
+        border-color: #e5e7eb !important;
+    }
+    .stSlider [role="slider"]::before,
+    .stSlider div[data-baseweb="slider"] div[role="slider"] {
+        background-color: #e5e7eb !important;
+    }
+    .stSlider div[data-baseweb="slider"] > div:first-child > div {
+        background-color: #e5e7eb !important;
+    }
+    .stSlider div[data-baseweb="slider"] > div > div > div {
+        background-color: #e5e7eb !important;
     }
 
     /* ── 체크박스 검은색 체크 ── */
