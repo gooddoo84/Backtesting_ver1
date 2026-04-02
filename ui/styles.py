@@ -317,10 +317,15 @@ def inject_custom_css() -> None:
     }
 
     .stSlider > div > div > div {
-        background-color: #6b7280 !important;
+        background-color: #4b5563 !important;
     }
-    .stSlider [data-testid="stThumbValue"] {
-        color: #d1d5db !important;
+    .stSlider [data-testid="stThumbValue"],
+    .stSlider [data-testid="stTickBarMin"],
+    .stSlider [data-testid="stTickBarMax"] {
+        color: #e5e7eb !important;
+    }
+    .stSlider [role="slider"] {
+        background-color: #e5e7eb !important;
     }
 
     /* ── 체크박스 검은색 체크 ── */
