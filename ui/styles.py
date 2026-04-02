@@ -250,7 +250,10 @@ def inject_custom_css() -> None:
     .stSelectbox svg { fill: #4b5563 !important; }
 
     /* 숫자 입력 - 텍스트만 밝게, 테두리/버튼은 어둡게 */
-    .stNumberInput > div > div > input {
+    .stNumberInput input,
+    .stNumberInput > div > div > input,
+    .stNumberInput [data-baseweb="input"] input,
+    [data-testid="stNumberInput"] input {
         background-color: #000000 !important;
         border-color: #4b5563 !important;
         color: #e5e7eb !important;
