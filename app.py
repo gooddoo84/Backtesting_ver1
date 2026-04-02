@@ -13,7 +13,7 @@ from ui.active_trading import (
 )
 from ui.chart import render_cumulative_return_chart, render_donchian_channel_chart
 from ui.sidebar import render_backtest_settings
-from ui.styles import inject_custom_css, inject_pinch_zoom_js, render_kpi_cards, render_section_header, render_strategy_chips
+from ui.styles import inject_custom_css, render_kpi_cards, render_section_header, render_strategy_chips
 from ui.summary import render_summary_table
 
 ACTIVE_STRATEGY_IDS = {"breakout_trend", "donchian_trend"}
@@ -137,9 +137,7 @@ with tab_regime:
         unsafe_allow_html=True,
     )
 
-# ── 항상 표시: 핀치 줌 + 푸터 ──
-inject_pinch_zoom_js()
-
+# ── 푸터 ──
 st.markdown(
     '<div class="app-footer">&copy; powered by gooddoo-ai &nbsp; v1.0.0</div>',
     unsafe_allow_html=True,

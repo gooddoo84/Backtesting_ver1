@@ -47,60 +47,10 @@ PLOTLY_LAYOUT = dict(
 
 TOUCH_CONFIG = dict(
     scrollZoom=True,
-    displayModeBar=False,
+    displayModeBar=True,
     doubleClick="reset",
+    modeBarButtonsToRemove=["lasso2d", "select2d"],
 )
-
-
-def inject_pinch_zoom_js() -> None:
-    """Plotly 차트에 터치 핀치 줌 JS 주입 (components.html 사용)."""
-    import streamlit.components.v1 as components
-    components.html("""
-    <script>
-    (function() {
-        var doc = window.parent.document;
-        function go() {
-            var plots = doc.querySelectorAll('.js-plotly-plot');
-            plots.forEach(function(p) {
-                if (p._pz) return;
-                p._pz = true;
-                p.style.touchAction = 'none';
-                var sd = 0, sx = null, sy = null;
-                p.addEventListener('touchstart', function(e) {
-                    if (e.touches.length === 2) {
-                        e.preventDefault();
-                        var dx = e.touches[0].clientX - e.touches[1].clientX;
-                        var dy = e.touches[0].clientY - e.touches[1].clientY;
-                        sd = Math.sqrt(dx*dx + dy*dy);
-                        try {
-                            var l = p._fullLayout;
-                            sx = l.xaxis.range.slice();
-                            sy = l.yaxis.range.slice();
-                        } catch(x) { sx = sy = null; }
-                    }
-                }, {passive:false});
-                p.addEventListener('touchmove', function(e) {
-                    if (e.touches.length === 2 && sd > 0 && sx) {
-                        e.preventDefault();
-                        var dx = e.touches[0].clientX - e.touches[1].clientX;
-                        var dy = e.touches[0].clientY - e.touches[1].clientY;
-                        var cd = Math.sqrt(dx*dx + dy*dy);
-                        var s = sd / cd;
-                        var u = {};
-                        var mx = (sx[0]+sx[1])/2, hx = (sx[1]-sx[0])/2*s;
-                        u['xaxis.range'] = [mx-hx, mx+hx];
-                        var my = (sy[0]+sy[1])/2, hy = (sy[1]-sy[0])/2*s;
-                        u['yaxis.range'] = [my-hy, my+hy];
-                        try { window.parent.Plotly.relayout(p, u); } catch(x) {}
-                    }
-                }, {passive:false});
-                p.addEventListener('touchend', function() { sd=0; sx=sy=null; });
-            });
-        }
-        var n=0, iv=setInterval(function(){ go(); if(++n>30) clearInterval(iv); }, 1500);
-    })();
-    </script>
-    """, height=0)
 
 
 LEGEND_STYLE = dict(
@@ -340,10 +290,13 @@ def inject_custom_css() -> None:
     div[data-testid="stExpander"] { background: #111111; border: 1px solid #4b5563; border-radius: 8px; }
     div[data-testid="stExpander"] summary { color: #d1d5db !important; }
     .stPlotlyChart { border-radius: 10px; overflow: hidden; border: 1px solid #4b5563; }
+    /* manipulation = 브라우저가 핀치→wheel 이벤트 변환 허용 → Plotly scrollZoom 작동 */
+    .stPlotlyChart,
     .stPlotlyChart .js-plotly-plot,
     .stPlotlyChart .plot-container,
     .stPlotlyChart .svg-container,
-    .stPlotlyChart .draglayer { touch-action: none !important; }
+    .stPlotlyChart .draglayer,
+    .stPlotlyChart .nsewdrag { touch-action: manipulation !important; }
     hr { border-color: #4b5563; }
 
     ::-webkit-scrollbar { width: 6px; height: 6px; }
