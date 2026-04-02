@@ -7,7 +7,7 @@ MACRO_INDICATORS: dict[str, dict] = {
         "WALCL": {"name": "Fed 대차대조표",  "transform": "yoy",   "invert": False},
     },
     "real_economy": {
-        "NAPM":   {"name": "ISM PMI",       "transform": "level", "invert": False},
+        "NAPM":   {"name": "산업생산지수",    "transform": "yoy",   "invert": False},
         "PAYEMS": {"name": "비농업 고용",    "transform": "mom",   "invert": False},
     },
     "rates": {

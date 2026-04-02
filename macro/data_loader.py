@@ -15,7 +15,7 @@ from macro.config import ASSETS, PERCENTILE_LOOKBACK_YEARS
 FRED_SERIES = {
     "M2SL": "M2SL",           # 미국 M2 통화량
     "WALCL": "WALCL",         # Fed 대차대조표
-    "NAPM": "NAPM",           # ISM 제조업 PMI
+    "NAPM": "INDPRO",         # 산업생산지수 (ISM PMI 대용)
     "PAYEMS": "PAYEMS",       # 비농업 고용
     "DGS10": "DGS10",         # 10년 국채 금리
     "DFII10": "DFII10",       # 실질금리 (TIPS 10Y)
