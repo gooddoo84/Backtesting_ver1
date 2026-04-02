@@ -355,22 +355,44 @@ def inject_custom_css() -> None:
         background-color: #e5e7eb !important;
     }
 
-    /* ── 체크박스: 시안 악센트 ── */
-    [role="checkbox"] {
+    /* ── 체크박스: 시안 악센트 (모든 셀렉터 강제) ── */
+    [role="checkbox"],
+    div[role="checkbox"],
+    label div[role="checkbox"],
+    .stCheckbox div[role="checkbox"],
+    [data-testid="stCheckbox"] div[role="checkbox"] {
         background-color: #1a1a2e !important;
         border: 1.5px solid #4b5563 !important;
         border-radius: 4px !important;
         width: 18px !important;
         height: 18px !important;
     }
-    [role="checkbox"][aria-checked="true"] {
+    [role="checkbox"][aria-checked="true"],
+    div[role="checkbox"][aria-checked="true"],
+    label div[role="checkbox"][aria-checked="true"],
+    .stCheckbox div[role="checkbox"][aria-checked="true"],
+    [data-testid="stCheckbox"] div[role="checkbox"][aria-checked="true"] {
         background-color: #0891b2 !important;
         border-color: #0891b2 !important;
+        background: #0891b2 !important;
     }
-    [role="checkbox"] svg {
+    [role="checkbox"] svg,
+    div[role="checkbox"] svg,
+    .stCheckbox svg,
+    [data-testid="stCheckbox"] svg {
         color: #ffffff !important;
         fill: #ffffff !important;
         stroke: #ffffff !important;
+    }
+    /* baseweb 체크마크 오버라이드 */
+    [data-baseweb="checkbox"] span,
+    [data-baseweb="checkbox"] div {
+        background-color: transparent !important;
+    }
+    [data-baseweb="checkbox"] [aria-checked="true"] ~ span,
+    [data-baseweb="checkbox"] input:checked + div {
+        background-color: #0891b2 !important;
+        border-color: #0891b2 !important;
     }
 
     /* ── 카테고리 행 간격 좁게 + 왼쪽 정렬 ── */
