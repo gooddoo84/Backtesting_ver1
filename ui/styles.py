@@ -45,6 +45,13 @@ PLOTLY_LAYOUT = dict(
     ),
 )
 
+# 터치 디바이스: 드래그=이동, 핀치=줌
+TOUCH_CONFIG = dict(
+    scrollZoom=True,
+    displayModeBar=False,
+    doubleClick="reset",
+)
+
 LEGEND_STYLE = dict(
     bgcolor="rgba(0,0,0,0)",
     font=dict(color="#d1d5db", size=12),

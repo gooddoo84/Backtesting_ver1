@@ -7,9 +7,8 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from engine.portfolio import BacktestResult
-from ui.styles import BENCHMARK_COLOR, LEGEND_STYLE, PLOTLY_LAYOUT, STRATEGY_COLORS
+from ui.styles import BENCHMARK_COLOR, LEGEND_STYLE, PLOTLY_LAYOUT, STRATEGY_COLORS, TOUCH_CONFIG
 
-# 축 제목 흰색 스타일
 _AXIS_TITLE_FONT = dict(color="#d1d5db", size=12)
 
 
@@ -23,7 +22,7 @@ def render_cumulative_return_chart(
     for result in results:
         dates = [s.date for s in result.snapshots]
         returns = [s.cumulative_return for s in result.snapshots]
-        color = STRATEGY_COLORS.get(result.strategy_id, "#ffffff")
+        color = STRATEGY_COLORS.get(result.strategy_id, "#d1d5db")
         fig.add_trace(go.Scatter(
             x=dates, y=returns,
             mode="lines",
@@ -51,20 +50,21 @@ def render_cumulative_return_chart(
         yaxis_title=dict(text="수익률 (%)", font=_AXIS_TITLE_FONT),
         yaxis_ticksuffix="%",
         hovermode="x unified",
+        dragmode="pan",
         legend=LEGEND_STYLE,
         height=480,
         margin=dict(l=50, r=20, t=50, b=50),
         **PLOTLY_LAYOUT,
     )
 
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, use_container_width=True, config=TOUCH_CONFIG)
 
 
 def render_donchian_channel_chart(
     prices: pd.DataFrame,
     period: int = 18,
 ) -> None:
-    """돈치안 채널 (Upper/Lower) + 종가 그래프. 핀치 줌 가능."""
+    """돈치안 채널 (Upper/Lower) + 종가 그래프."""
     close = prices["Close"]
     high = prices["High"]
     low = prices["Low"]
@@ -99,16 +99,11 @@ def render_donchian_channel_chart(
         yaxis_title=dict(text="가격 (원)", font=_AXIS_TITLE_FONT),
         yaxis_tickformat=",",
         hovermode="x unified",
+        dragmode="pan",
         legend=LEGEND_STYLE,
         height=400,
         margin=dict(l=50, r=20, t=50, b=50),
         **PLOTLY_LAYOUT,
     )
 
-    # 핀치 줌 활성화 (터치 디바이스 대응)
-    config = dict(
-        scrollZoom=True,
-        displayModeBar=True,
-        modeBarButtonsToAdd=["zoom2d", "pan2d", "resetScale2d"],
-    )
-    st.plotly_chart(fig, use_container_width=True, config=config)
+    st.plotly_chart(fig, use_container_width=True, config=TOUCH_CONFIG)

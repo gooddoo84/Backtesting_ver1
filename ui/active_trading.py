@@ -6,7 +6,7 @@ import streamlit as st
 
 from engine.portfolio import BacktestResult
 from engine.trade_analyzer import TradeRecord, TradeStats
-from ui.styles import LEGEND_STYLE, PLOTLY_LAYOUT, STRATEGY_COLORS
+from ui.styles import LEGEND_STYLE, PLOTLY_LAYOUT, STRATEGY_COLORS, TOUCH_CONFIG
 from utils.formatting import format_krw, format_number, format_percent
 
 # 축 제목 흰색 스타일
@@ -52,13 +52,14 @@ def render_normalized_equity_chart(results: list[BacktestResult]) -> None:
         yaxis_title=dict(text="평가 금액 (원)", font=_AXIS_TITLE_FONT),
         yaxis_tickformat=",",
         hovermode="x unified",
+        dragmode="pan",
         legend=LEGEND_STYLE,
         height=420,
         margin=dict(l=50, r=20, t=50, b=50),
         **PLOTLY_LAYOUT,
     )
 
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, use_container_width=True, config=TOUCH_CONFIG)
 
 
 def render_trade_stats_table(
@@ -123,13 +124,14 @@ def render_trade_pnl_chart(
         xaxis_title=dict(text="매매 번호 (#)", font=_AXIS_TITLE_FONT),
         yaxis_title=dict(text="손익 (원)", font=_AXIS_TITLE_FONT),
         yaxis_tickformat=",",
+        dragmode="pan",
         height=320,
         margin=dict(l=50, r=20, t=45, b=50),
         showlegend=False,
         **PLOTLY_LAYOUT,
     )
 
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, use_container_width=True, config=TOUCH_CONFIG)
 
 
 def render_trade_log(
