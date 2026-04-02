@@ -14,6 +14,7 @@ from ui.active_trading import (
 from ui.chart import render_cumulative_return_chart, render_donchian_channel_chart
 from ui.sidebar import render_backtest_settings
 from ui.styles import inject_custom_css, render_kpi_cards, render_section_header, render_strategy_chips
+from ui.macro_tab import render_macro_tab
 from ui.summary import render_summary_table
 
 ACTIVE_STRATEGY_IDS = {"breakout_trend", "donchian_trend"}
@@ -34,7 +35,7 @@ st.markdown(
 )
 
 # ── 탭 네비게이션 ──
-tab_backtest, tab_regime = st.tabs(["Back Testing", "국면분석"])
+tab_backtest, tab_macro = st.tabs(["Back Testing", "Macro Strategy OS"])
 
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 #  탭 1: Back Testing
@@ -128,14 +129,8 @@ with tab_backtest:
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 #  탭 2: 국면분석
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-with tab_regime:
-    st.markdown(
-        '<div style="text-align:center;padding:4rem 1rem;color:#d1d5db;">'
-        '<div style="font-size:1.1rem;font-weight:600;color:#d1d5db;">국면분석</div>'
-        '<div style="font-size:0.9rem;margin-top:0.4rem;">준비 중입니다</div>'
-        '</div>',
-        unsafe_allow_html=True,
-    )
+with tab_macro:
+    render_macro_tab()
 
 # ── 푸터 ──
 st.markdown(
