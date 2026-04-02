@@ -355,15 +355,17 @@ def inject_custom_css() -> None:
         background-color: #e5e7eb !important;
     }
 
-    /* ── 체크박스: 검정 배경 + 흰 체크 ── */
+    /* ── 체크박스: 시안 악센트 ── */
     [role="checkbox"] {
-        background-color: #000000 !important;
-        border: 1px solid #4b5563 !important;
-        border-radius: 3px !important;
+        background-color: #1a1a2e !important;
+        border: 1.5px solid #4b5563 !important;
+        border-radius: 4px !important;
+        width: 18px !important;
+        height: 18px !important;
     }
     [role="checkbox"][aria-checked="true"] {
-        background-color: #000000 !important;
-        border-color: #d1d5db !important;
+        background-color: #0891b2 !important;
+        border-color: #0891b2 !important;
     }
     [role="checkbox"] svg {
         color: #ffffff !important;
