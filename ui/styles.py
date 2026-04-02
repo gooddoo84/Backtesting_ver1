@@ -52,6 +52,75 @@ TOUCH_CONFIG = dict(
     doubleClick="reset",
 )
 
+
+def inject_pinch_zoom_js() -> None:
+    """모든 Plotly 차트에 터치 핀치 줌을 활성화하는 JS 주입."""
+    import streamlit.components.v1 as components
+    components.html("""
+    <script>
+    (function() {
+        function enablePinchZoom() {
+            const plots = window.parent.document.querySelectorAll('.js-plotly-plot');
+            plots.forEach(function(plot) {
+                if (plot._pinchEnabled) return;
+                plot._pinchEnabled = true;
+
+                let startDist = 0;
+                let startRange = null;
+
+                plot.addEventListener('touchstart', function(e) {
+                    if (e.touches.length === 2) {
+                        e.preventDefault();
+                        const dx = e.touches[0].clientX - e.touches[1].clientX;
+                        const dy = e.touches[0].clientY - e.touches[1].clientY;
+                        startDist = Math.sqrt(dx*dx + dy*dy);
+                        try {
+                            const layout = plot._fullLayout || plot.layout;
+                            startRange = {
+                                x: layout.xaxis.range ? [...layout.xaxis.range] : null,
+                                y: layout.yaxis.range ? [...layout.yaxis.range] : null
+                            };
+                        } catch(err) { startRange = null; }
+                    }
+                }, {passive: false});
+
+                plot.addEventListener('touchmove', function(e) {
+                    if (e.touches.length === 2 && startRange) {
+                        e.preventDefault();
+                        const dx = e.touches[0].clientX - e.touches[1].clientX;
+                        const dy = e.touches[0].clientY - e.touches[1].clientY;
+                        const curDist = Math.sqrt(dx*dx + dy*dy);
+                        const scale = startDist / curDist;
+
+                        const update = {};
+                        if (startRange.x) {
+                            const mid = (startRange.x[0] + startRange.x[1]) / 2;
+                            const half = (startRange.x[1] - startRange.x[0]) / 2 * scale;
+                            update['xaxis.range'] = [mid - half, mid + half];
+                        }
+                        if (startRange.y) {
+                            const mid = (startRange.y[0] + startRange.y[1]) / 2;
+                            const half = (startRange.y[1] - startRange.y[0]) / 2 * scale;
+                            update['yaxis.range'] = [mid - half, mid + half];
+                        }
+                        try { Plotly.relayout(plot, update); } catch(err) {}
+                    }
+                }, {passive: false});
+            });
+        }
+
+        // 차트 로딩 후 반복 시도
+        let tries = 0;
+        const interval = setInterval(function() {
+            enablePinchZoom();
+            tries++;
+            if (tries > 20) clearInterval(interval);
+        }, 1000);
+    })();
+    </script>
+    """, height=0)
+
+
 LEGEND_STYLE = dict(
     bgcolor="rgba(0,0,0,0)",
     font=dict(color="#d1d5db", size=12),
@@ -432,6 +501,15 @@ def inject_custom_css() -> None:
         border-radius: 10px;
         overflow: hidden;
         border: 1px solid #4b5563;
+    }
+    /* 핀치 줌: 브라우저 기본 터치 동작 차단 → Plotly에 전달 */
+    .stPlotlyChart .js-plotly-plot,
+    .stPlotlyChart .plotly,
+    .stPlotlyChart .plot-container,
+    .stPlotlyChart .svg-container,
+    .stPlotlyChart .main-svg,
+    .stPlotlyChart .draglayer {
+        touch-action: none !important;
     }
     hr { border-color: #4b5563; }
 
