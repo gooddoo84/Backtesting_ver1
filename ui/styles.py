@@ -311,10 +311,10 @@ def inject_custom_css() -> None:
         border-color: #4b5563 !important;
         color: #e5e7eb !important;
         -webkit-text-fill-color: #e5e7eb !important;
-        min-height: 26px !important;
-        height: 26px !important;
-        padding: 0 6px !important;
-        font-size: 0.72rem !important;
+        min-height: 40px !important;
+        height: 40px !important;
+        padding: 0 10px !important;
+        font-size: 0.95rem !important;
     }
     .stNumberInput > div > div,
     .stNumberInput > div > div > div {
