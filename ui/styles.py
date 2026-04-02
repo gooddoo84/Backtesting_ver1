@@ -232,7 +232,8 @@ def inject_custom_css() -> None:
 
     /* ── 모든 입력 요소: 검은 배경 + 회색 테두리 + 흰 글자 + 절반 높이 ── */
     .stSelectbox, .stDateInput, .stNumberInput {
-        max-width: 70% !important;
+        max-width: 100% !important;
+        width: 100% !important;
     }
     /* 셀렉트박스 */
     .stSelectbox > div > div,
