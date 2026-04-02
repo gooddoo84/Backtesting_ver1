@@ -90,7 +90,7 @@ def render_donchian_channel_chart(
     fig.add_trace(go.Scatter(
         x=close.index, y=close.values,
         mode="lines", name="종가",
-        line=dict(color="#60a5fa", width=1.8),
+        line=dict(color="#38bdf8", width=1.8),
     ))
 
     fig.update_layout(

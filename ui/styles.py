@@ -4,11 +4,11 @@ import streamlit as st
 
 # ── 전략별 고정 색상 팔레트 (밝은 톤) ──
 STRATEGY_COLORS: dict[str, str] = {
-    "dca_weekly": "#60a5fa",
-    "dca_monthly": "#818cf8",
+    "dca_weekly": "#38bdf8",
+    "dca_monthly": "#7dd3fc",
     "lump_sum": "#22d3ee",
     "dip_buying": "#fbbf24",
-    "momentum": "#c084fc",
+    "momentum": "#67e8f9",
     "value_avg": "#34d399",
     "breakout_trend": "#fb7185",
     "donchian_trend": "#f87171",
