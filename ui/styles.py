@@ -407,21 +407,44 @@ def inject_custom_css() -> None:
         background-color: #e5e7eb !important;
     }
 
-    /* ── 체크박스: 시안 악센트 ── */
-    [data-baseweb="checkbox"] > div:first-child {
+    /* ── 체크박스: 시안 + 흰체크 (Streamlit 빨간색 완전 덮기) ── */
+    [data-baseweb="checkbox"] > div:first-child,
+    [role="checkbox"],
+    div[role="checkbox"],
+    .stCheckbox div[role="checkbox"],
+    [data-testid="stCheckbox"] div[role="checkbox"],
+    label div[role="checkbox"] {
         background-color: #1a1a2e !important;
+        background: #1a1a2e !important;
         border-color: #9ca3af !important;
         border-radius: 4px !important;
     }
-    [data-baseweb="checkbox"] > div:first-child[aria-checked="true"] {
+    [data-baseweb="checkbox"] > div:first-child[aria-checked="true"],
+    [role="checkbox"][aria-checked="true"],
+    div[role="checkbox"][aria-checked="true"],
+    .stCheckbox div[role="checkbox"][aria-checked="true"],
+    [data-testid="stCheckbox"] div[role="checkbox"][aria-checked="true"],
+    label div[role="checkbox"][aria-checked="true"] {
         background-color: #0891b2 !important;
         background: #0891b2 !important;
         border-color: #0891b2 !important;
     }
-    [data-baseweb="checkbox"] svg {
+    [data-baseweb="checkbox"] svg,
+    [role="checkbox"] svg,
+    .stCheckbox svg,
+    [data-testid="stCheckbox"] svg {
         color: #ffffff !important;
         fill: #ffffff !important;
         stroke: #ffffff !important;
+    }
+    /* Streamlit 기본 빨간/파란 배경 제거 */
+    .stCheckbox label,
+    .stCheckbox label *,
+    .stCheckbox > div,
+    [data-baseweb="checkbox"],
+    [data-baseweb="checkbox"] > label {
+        background-color: transparent !important;
+        background: transparent !important;
     }
 
     /* ── 카테고리 행 간격 좁게 + 왼쪽 정렬 ── */
