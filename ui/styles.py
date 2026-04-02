@@ -171,17 +171,33 @@ def inject_custom_css() -> None:
     [data-testid="stCaptionContainer"] p {
         color: #d1d5db !important;
     }
-    .stCheckbox label span {
+    .stCheckbox label span,
+    .stCheckbox label p,
+    .stCheckbox span,
+    [data-baseweb="checkbox"] span,
+    [data-baseweb="checkbox"] p {
         color: #d1d5db !important;
         background-color: transparent !important;
+        background: transparent !important;
     }
+    .stCheckbox,
+    .stCheckbox *,
     .stCheckbox label,
-    .stCheckbox label:hover,
-    .stCheckbox label:active,
-    .stCheckbox label:focus,
-    [data-baseweb="checkbox"] label,
-    [data-baseweb="checkbox"] {
+    .stCheckbox label *,
+    [data-baseweb="checkbox"],
+    [data-baseweb="checkbox"] *,
+    [data-testid="stCheckbox"],
+    [data-testid="stCheckbox"] * {
         background-color: transparent !important;
+        background: transparent !important;
+    }
+    /* 체크박스 박스 자체만 색 허용 */
+    [role="checkbox"],
+    [role="checkbox"][aria-checked="true"] {
+        background-color: #1a1a2e !important;
+    }
+    [role="checkbox"][aria-checked="true"] {
+        background-color: #0891b2 !important;
     }
     /* ── 탭 스타일 ── */
     .stTabs [data-baseweb="tab-list"] {
