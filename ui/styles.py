@@ -45,7 +45,6 @@ PLOTLY_LAYOUT = dict(
     ),
 )
 
-# 터치 디바이스: 드래그=이동, 핀치=줌
 TOUCH_CONFIG = dict(
     scrollZoom=True,
     displayModeBar=False,
@@ -54,64 +53,54 @@ TOUCH_CONFIG = dict(
 
 
 def inject_pinch_zoom_js() -> None:
-    """모든 Plotly 차트에 터치 핀치 줌을 활성화하는 JS를 페이지에 직접 주입."""
-    st.markdown("""
+    """Plotly 차트에 터치 핀치 줌 JS 주입 (components.html 사용)."""
+    import streamlit.components.v1 as components
+    components.html("""
     <script>
     (function() {
-        function enablePinchZoom() {
-            document.querySelectorAll('.js-plotly-plot').forEach(function(plot) {
-                if (plot._pinchEnabled) return;
-                plot._pinchEnabled = true;
-                var startDist = 0, startRangeX = null, startRangeY = null;
-
-                plot.addEventListener('touchstart', function(e) {
+        var doc = window.parent.document;
+        function go() {
+            var plots = doc.querySelectorAll('.js-plotly-plot');
+            plots.forEach(function(p) {
+                if (p._pz) return;
+                p._pz = true;
+                p.style.touchAction = 'none';
+                var sd = 0, sx = null, sy = null;
+                p.addEventListener('touchstart', function(e) {
                     if (e.touches.length === 2) {
                         e.preventDefault();
                         var dx = e.touches[0].clientX - e.touches[1].clientX;
                         var dy = e.touches[0].clientY - e.touches[1].clientY;
-                        startDist = Math.sqrt(dx*dx + dy*dy);
+                        sd = Math.sqrt(dx*dx + dy*dy);
                         try {
-                            var lay = plot._fullLayout || plot.layout;
-                            startRangeX = lay.xaxis.range ? lay.xaxis.range.slice() : null;
-                            startRangeY = lay.yaxis.range ? lay.yaxis.range.slice() : null;
-                        } catch(e) {}
+                            var l = p._fullLayout;
+                            sx = l.xaxis.range.slice();
+                            sy = l.yaxis.range.slice();
+                        } catch(x) { sx = sy = null; }
                     }
-                }, {passive: false});
-
-                plot.addEventListener('touchmove', function(e) {
-                    if (e.touches.length === 2 && startDist > 0) {
+                }, {passive:false});
+                p.addEventListener('touchmove', function(e) {
+                    if (e.touches.length === 2 && sd > 0 && sx) {
                         e.preventDefault();
                         var dx = e.touches[0].clientX - e.touches[1].clientX;
                         var dy = e.touches[0].clientY - e.touches[1].clientY;
-                        var cur = Math.sqrt(dx*dx + dy*dy);
-                        var s = startDist / cur;
+                        var cd = Math.sqrt(dx*dx + dy*dy);
+                        var s = sd / cd;
                         var u = {};
-                        if (startRangeX) {
-                            var mx = (startRangeX[0] + startRangeX[1]) / 2;
-                            var hx = (startRangeX[1] - startRangeX[0]) / 2 * s;
-                            u['xaxis.range'] = [mx - hx, mx + hx];
-                        }
-                        if (startRangeY) {
-                            var my = (startRangeY[0] + startRangeY[1]) / 2;
-                            var hy = (startRangeY[1] - startRangeY[0]) / 2 * s;
-                            u['yaxis.range'] = [my - hy, my + hy];
-                        }
-                        try { Plotly.relayout(plot, u); } catch(e) {}
+                        var mx = (sx[0]+sx[1])/2, hx = (sx[1]-sx[0])/2*s;
+                        u['xaxis.range'] = [mx-hx, mx+hx];
+                        var my = (sy[0]+sy[1])/2, hy = (sy[1]-sy[0])/2*s;
+                        u['yaxis.range'] = [my-hy, my+hy];
+                        try { window.parent.Plotly.relayout(p, u); } catch(x) {}
                     }
-                }, {passive: false});
-
-                plot.addEventListener('touchend', function() {
-                    startDist = 0; startRangeX = null; startRangeY = null;
-                });
+                }, {passive:false});
+                p.addEventListener('touchend', function() { sd=0; sx=sy=null; });
             });
         }
-        var t = 0, iv = setInterval(function() {
-            enablePinchZoom(); t++;
-            if (t > 30) clearInterval(iv);
-        }, 1000);
+        var n=0, iv=setInterval(function(){ go(); if(++n>30) clearInterval(iv); }, 1500);
     })();
     </script>
-    """, unsafe_allow_html=True)
+    """, height=0)
 
 
 LEGEND_STYLE = dict(
@@ -126,7 +115,7 @@ LEGEND_STYLE = dict(
 
 
 def inject_custom_css() -> None:
-    """금융 대시보드 CSS."""
+    """금융 대시보드 CSS. 체크박스는 config.toml 테마가 처리."""
     st.markdown("""
     <style>
     @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css');
@@ -137,11 +126,9 @@ def inject_custom_css() -> None:
         font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
     }
 
-    /* ── 사이드바 숨김 ── */
     section[data-testid="stSidebar"] { display: none; }
     button[data-testid="stSidebarCollapsedControl"] { display: none; }
 
-    /* ── 보드 타이틀 ── */
     .board-title {
         font-size: 1.6rem;
         font-weight: 700;
@@ -151,7 +138,7 @@ def inject_custom_css() -> None:
         letter-spacing: -0.01em;
     }
 
-    /* ── 글로벌 텍스트 흰색 ── */
+    /* 글로벌 텍스트 */
     .stMarkdown, .stMarkdown p, .stMarkdown h1, .stMarkdown h2,
     .stMarkdown h3, .stMarkdown h4, .stMarkdown strong, .stMarkdown span,
     .stMarkdown li, .stMarkdown label {
@@ -167,7 +154,8 @@ def inject_custom_css() -> None:
     .stCheckbox label span {
         color: #d1d5db !important;
     }
-    /* ── 탭 스타일 ── */
+
+    /* 탭 */
     .stTabs [data-baseweb="tab-list"] {
         gap: 0;
         background: transparent;
@@ -184,23 +172,17 @@ def inject_custom_css() -> None:
         background: #000000;
         margin-right: 4px;
     }
-    .stTabs [data-baseweb="tab"]:hover {
-        color: #34d399;
-    }
+    .stTabs [data-baseweb="tab"]:hover { color: #34d399; }
     .stTabs [aria-selected="true"] {
         color: #34d399 !important;
         background: #111111 !important;
         border-color: #34d399 !important;
-        border-bottom: 2px solid #363b44 !important;
+        border-bottom: 2px solid #111111 !important;
         position: relative;
         z-index: 1;
     }
-    .stTabs [data-baseweb="tab-highlight"] {
-        display: none;
-    }
-    .stTabs [data-baseweb="tab-border"] {
-        display: none;
-    }
+    .stTabs [data-baseweb="tab-highlight"] { display: none; }
+    .stTabs [data-baseweb="tab-border"] { display: none; }
     .stTabs [data-baseweb="tab-panel"] {
         background: #111111;
         border: 2px solid #34d399;
@@ -210,7 +192,7 @@ def inject_custom_css() -> None:
         margin-top: -2px;
     }
 
-    /* ── KPI 카드 ── */
+    /* KPI 카드 */
     .kpi-grid {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
@@ -226,83 +208,53 @@ def inject_custom_css() -> None:
         overflow: hidden;
     }
     .kpi-label {
-        font-size: 0.7rem;
-        color: #d1d5db;
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
-        font-weight: 600;
-        margin-bottom: 0.3rem;
+        font-size: 0.7rem; color: #d1d5db;
+        text-transform: uppercase; letter-spacing: 0.05em;
+        font-weight: 600; margin-bottom: 0.3rem;
     }
-    .kpi-value {
-        font-size: 1.35rem;
-        font-weight: 700;
-        line-height: 1.2;
-    }
-    .kpi-sub {
-        font-size: 0.78rem;
-        color: #d1d5db;
-        margin-top: 0.25rem;
-    }
+    .kpi-value { font-size: 1.35rem; font-weight: 700; line-height: 1.2; }
+    .kpi-sub { font-size: 0.78rem; color: #d1d5db; margin-top: 0.25rem; }
     .kpi-positive { color: #34d399; }
     .kpi-negative { color: #f87171; }
     .kpi-neutral  { color: #d1d5db; }
 
-    /* ── 전략 칩 ── */
-    .chip-container {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.4rem;
-        margin-bottom: 0.8rem;
-    }
+    /* 전략 칩 */
+    .chip-container { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.8rem; }
     .strategy-chip {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.3rem;
-        padding: 0.25rem 0.65rem;
-        border-radius: 14px;
-        font-size: 0.78rem;
-        font-weight: 500;
-        border: 1px solid;
-        background: rgba(255,255,255,0.05);
+        display: inline-flex; align-items: center; gap: 0.3rem;
+        padding: 0.25rem 0.65rem; border-radius: 14px;
+        font-size: 0.78rem; font-weight: 500;
+        border: 1px solid; background: rgba(255,255,255,0.05);
     }
-    .chip-dot {
-        width: 6px;
-        height: 6px;
-        border-radius: 50%;
-        display: inline-block;
-    }
+    .chip-dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
 
-    /* ── 섹션 헤더 ── */
+    /* 섹션 헤더 */
     .section-header {
-        font-size: 1rem;
-        font-weight: 600;
-        color: #d1d5db;
+        font-size: 1rem; font-weight: 600; color: #d1d5db;
         padding: 0.5rem 0 0.3rem 0;
         border-bottom: 1px solid #4b5563;
         margin: 1rem 0 0.6rem 0;
     }
 
-    /* ── 모든 입력 요소: 검은 배경 + 회색 테두리 + 흰 글자 + 절반 높이 ── */
+    /* ── 입력 요소 공통: 검은 배경 + #4b5563 테두리 + 밝은 글자 ── */
     .stSelectbox, .stDateInput, .stNumberInput {
-        max-width: 100% !important;
-        width: 100% !important;
+        max-width: 100% !important; width: 100% !important;
     }
-    /* 셀렉트박스 + 날짜 입력: 통일 크기 */
+
+    /* 셀렉트박스 */
     .stSelectbox > div > div,
     .stSelectbox > div > div > div {
         background-color: #000000 !important;
         border-color: #4b5563 !important;
         color: #e5e7eb !important;
         -webkit-text-fill-color: #e5e7eb !important;
-        min-height: 40px !important;
-        height: 40px !important;
+        min-height: 40px !important; height: 40px !important;
         padding: 0 10px !important;
-        font-size: 0.95rem !important;
-        line-height: 40px !important;
+        font-size: 0.95rem !important; line-height: 40px !important;
     }
     .stSelectbox svg { fill: #4b5563 !important; }
 
-    /* 숫자 입력 - 텍스트만 밝게, 테두리/버튼은 어둡게 */
+    /* 숫자 입력 */
     .stNumberInput input,
     .stNumberInput > div > div > input,
     .stNumberInput [data-baseweb="input"] input,
@@ -311,33 +263,26 @@ def inject_custom_css() -> None:
         border-color: #4b5563 !important;
         color: #e5e7eb !important;
         -webkit-text-fill-color: #e5e7eb !important;
-        min-height: 40px !important;
-        height: 40px !important;
-        padding: 0 10px !important;
-        font-size: 0.95rem !important;
+        min-height: 40px !important; height: 40px !important;
+        padding: 0 10px !important; font-size: 0.95rem !important;
     }
     .stNumberInput > div > div,
-    .stNumberInput > div > div > div {
-        background-color: #000000 !important;
-        border-color: #4b5563 !important;
-    }
+    .stNumberInput > div > div > div,
     .stNumberInput [data-testid="stNumberInputContainer"] {
         background-color: #000000 !important;
+        border-color: #4b5563 !important;
     }
     .stNumberInput > div > div > div > button {
         background-color: #000000 !important;
         border-color: #4b5563 !important;
         color: #4b5563 !important;
-        height: 13px !important;
-        min-height: 13px !important;
+        height: 20px !important; min-height: 20px !important;
     }
     .stNumberInput > div > div > div > button svg {
-        fill: #4b5563 !important;
-        width: 10px !important;
-        height: 10px !important;
+        fill: #4b5563 !important; width: 10px !important; height: 10px !important;
     }
 
-    /* 날짜 입력 - 텍스트만 밝게 */
+    /* 날짜 입력 */
     .stDateInput > div > div {
         background-color: #000000 !important;
         border-color: #4b5563 !important;
@@ -350,10 +295,8 @@ def inject_custom_css() -> None:
         border-color: #4b5563 !important;
         color: #e5e7eb !important;
         -webkit-text-fill-color: #e5e7eb !important;
-        min-height: 40px !important;
-        height: 40px !important;
-        padding: 0 10px !important;
-        font-size: 0.95rem !important;
+        min-height: 40px !important; height: 40px !important;
+        padding: 0 10px !important; font-size: 0.95rem !important;
     }
     .stDateInput input::placeholder,
     .stDateInput [data-baseweb="input"] input::placeholder {
@@ -363,112 +306,44 @@ def inject_custom_css() -> None:
     }
     .stDateInput svg { fill: #4b5563 !important; }
 
-    /* ── 달력 팝업 다크 스타일 ── */
-    [data-baseweb="calendar"],
-    [data-baseweb="popover"] > div {
-        background-color: #111111 !important;
-        color: #d1d5db !important;
+    /* 달력 팝업 */
+    [data-baseweb="calendar"], [data-baseweb="popover"] > div {
+        background-color: #111111 !important; color: #d1d5db !important;
     }
-    [data-baseweb="calendar"] * {
-        color: #d1d5db !important;
-        background-color: transparent !important;
-    }
-    [data-baseweb="calendar"] [aria-selected="true"] {
-        background-color: #34d399 !important;
-        color: #000000 !important;
-    }
-    [data-baseweb="calendar"] td:hover {
-        background-color: #333333 !important;
-    }
-    [data-baseweb="calendar"] th {
-        color: #9ca3af !important;
-    }
+    [data-baseweb="calendar"] * { color: #d1d5db !important; background-color: transparent !important; }
+    [data-baseweb="calendar"] [aria-selected="true"] { background-color: #34d399 !important; color: #000000 !important; }
+    [data-baseweb="calendar"] td:hover { background-color: #333333 !important; }
+    [data-baseweb="calendar"] th { color: #9ca3af !important; }
 
-    .stSlider > div > div > div {
-        background-color: #4b5563 !important;
-    }
+    /* 슬라이더 */
+    .stSlider > div > div > div { background-color: #4b5563 !important; }
     .stSlider [data-testid="stThumbValue"],
     .stSlider [data-testid="stTickBarMin"],
-    .stSlider [data-testid="stTickBarMax"] {
-        color: #e5e7eb !important;
-    }
-    .stSlider [role="slider"] {
-        background-color: #e5e7eb !important;
-        border-color: #e5e7eb !important;
-    }
-    .stSlider [role="slider"]::before,
-    .stSlider div[data-baseweb="slider"] div[role="slider"] {
-        background-color: #e5e7eb !important;
-    }
-    .stSlider div[data-baseweb="slider"] > div:first-child > div {
-        background-color: #e5e7eb !important;
-    }
-    .stSlider div[data-baseweb="slider"] > div > div > div {
-        background-color: #e5e7eb !important;
-    }
+    .stSlider [data-testid="stTickBarMax"] { color: #e5e7eb !important; }
+    .stSlider [role="slider"] { background-color: #e5e7eb !important; border-color: #e5e7eb !important; }
+    .stSlider div[data-baseweb="slider"] div[role="slider"] { background-color: #e5e7eb !important; }
+    .stSlider div[data-baseweb="slider"] > div:first-child > div { background-color: #e5e7eb !important; }
+    .stSlider div[data-baseweb="slider"] > div > div > div { background-color: #e5e7eb !important; }
 
-    /* ── 체크박스 ── */
-    /* 라벨 텍스트 배경만 투명 (박스 제외) */
-    .stCheckbox label > span,
-    .stCheckbox label > p,
-    [data-baseweb="checkbox"] > label > span {
-        background: transparent !important;
-    }
-    /* 체크마크 SVG: 반드시 흰색 */
-    [data-baseweb="checkbox"] svg,
-    [role="checkbox"] svg,
-    .stCheckbox svg {
-        color: #ffffff !important;
-        fill: #ffffff !important;
-        stroke: #ffffff !important;
-        visibility: visible !important;
-        opacity: 1 !important;
-    }
+    /* 카테고리 행 간격 + 정렬 */
+    [data-testid="stHorizontalBlock"] { gap: 0.3rem !important; align-items: flex-start !important; }
+    [data-testid="stCaptionContainer"] { margin-bottom: -0.3rem !important; }
+    .stCheckbox { text-align: left !important; }
 
-    /* ── 카테고리 행 간격 좁게 + 왼쪽 정렬 ── */
-    [data-testid="stHorizontalBlock"] {
-        gap: 0.3rem !important;
-        align-items: flex-start !important;
-    }
-    [data-testid="stCaptionContainer"] {
-        margin-bottom: -0.3rem !important;
-    }
-    .stCheckbox {
-        text-align: left !important;
-    }
-
-    /* ── 라이센스 + 버전 푸터 ── */
+    /* 푸터 */
     .app-footer {
-        text-align: right;
-        padding: 4rem 0.5rem 0.5rem 0;
-        margin-top: 3rem;
-        font-size: 1.1rem;
-        color: #d1d5db;
+        text-align: right; padding: 4rem 0.5rem 0.5rem 0;
+        margin-top: 3rem; font-size: 1.1rem; color: #d1d5db;
     }
 
-    /* ── Streamlit 요소 보정 ── */
-    div[data-testid="stExpander"] {
-        background: #111111;
-        border: 1px solid #4b5563;
-        border-radius: 8px;
-    }
-    div[data-testid="stExpander"] summary {
-        color: #d1d5db !important;
-    }
-    .stPlotlyChart {
-        border-radius: 10px;
-        overflow: hidden;
-        border: 1px solid #4b5563;
-    }
-    /* 핀치 줌: 브라우저 기본 터치 동작 차단 → Plotly에 전달 */
+    /* Streamlit 요소 */
+    div[data-testid="stExpander"] { background: #111111; border: 1px solid #4b5563; border-radius: 8px; }
+    div[data-testid="stExpander"] summary { color: #d1d5db !important; }
+    .stPlotlyChart { border-radius: 10px; overflow: hidden; border: 1px solid #4b5563; }
     .stPlotlyChart .js-plotly-plot,
-    .stPlotlyChart .plotly,
     .stPlotlyChart .plot-container,
     .stPlotlyChart .svg-container,
-    .stPlotlyChart .main-svg,
-    .stPlotlyChart .draglayer {
-        touch-action: none !important;
-    }
+    .stPlotlyChart .draglayer { touch-action: none !important; }
     hr { border-color: #4b5563; }
 
     ::-webkit-scrollbar { width: 6px; height: 6px; }
@@ -529,7 +404,7 @@ def render_strategy_chips(selected_ids: list[str], strategies: dict) -> None:
 
 
 def render_section_header(title: str) -> None:
-    """섹션 구분 헤더 (아이콘 없음)."""
+    """섹션 구분 헤더."""
     st.markdown(
         f'<div class="section-header">{title}</div>',
         unsafe_allow_html=True,
