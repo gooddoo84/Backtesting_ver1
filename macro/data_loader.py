@@ -42,8 +42,10 @@ def load_vix_data(period: str = "10y") -> pd.Series | None:
     """yfinance에서 VIX 로드."""
     try:
         df = yf.download("^VIX", period=period, progress=False)
-        if df.empty:
+        if df is None or df.empty:
             return None
+        if isinstance(df.columns, pd.MultiIndex):
+            df = df.droplevel(level=1, axis=1)
         close = df["Close"]
         if isinstance(close, pd.DataFrame):
             close = close.iloc[:, 0]
