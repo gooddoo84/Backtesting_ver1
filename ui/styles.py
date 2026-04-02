@@ -183,6 +183,15 @@ def inject_custom_css() -> None:
     }
     .stCheckbox label span {
         color: #d1d5db !important;
+        background-color: transparent !important;
+    }
+    .stCheckbox label,
+    .stCheckbox label:hover,
+    .stCheckbox label:active,
+    .stCheckbox label:focus,
+    [data-baseweb="checkbox"] label,
+    [data-baseweb="checkbox"] {
+        background-color: transparent !important;
     }
     /* ── 탭 스타일 ── */
     .stTabs [data-baseweb="tab-list"] {
