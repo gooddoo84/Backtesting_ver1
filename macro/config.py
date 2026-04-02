@@ -1,23 +1,20 @@
 from __future__ import annotations
 
-# Design Ref: S3.1 -- 거시지표/자산군/가중치 설정 상수
-
+# yfinance 기반 거시지표 매핑
 MACRO_INDICATORS: dict[str, dict] = {
     "liquidity": {
-        "M2SL":  {"name": "미국 M2",        "fred_id": "M2SL",  "transform": "yoy", "invert": False},
-        "WALCL": {"name": "Fed 대차대조표",  "fred_id": "WALCL", "transform": "yoy", "invert": False},
+        "LIQUIDITY_PROXY": {"name": "유동성 (SPY 거래량)", "transform": "yoy", "invert": False},
     },
     "real_economy": {
-        "NAPM":   {"name": "ISM PMI",       "fred_id": "NAPM",   "transform": "level", "invert": False},
-        "PAYEMS": {"name": "비농업 고용",    "fred_id": "PAYEMS", "transform": "mom",   "invert": False},
+        "PMI_PROXY": {"name": "실물 (XLI/SPY)", "transform": "mom_pct", "invert": False},
     },
     "rates": {
-        "DFII10": {"name": "실질금리 10Y",   "fred_id": "DFII10", "transform": "level", "invert": True},
-        "T10Y2Y": {"name": "수익률곡선 10Y-2Y","fred_id": "T10Y2Y","transform": "level", "invert": False},
+        "DGS10":  {"name": "10Y 금리",          "transform": "level", "invert": True},
+        "T10Y2Y": {"name": "수익률곡선 10Y-3M", "transform": "level", "invert": False},
     },
     "risk": {
-        "BAMLC0A4CBBB": {"name": "BBB Credit Spread", "fred_id": "BAMLC0A4CBBB", "transform": "level", "invert": True},
-        "VIX":           {"name": "VIX", "source": "yfinance", "ticker": "^VIX",  "transform": "level", "invert": True},
+        "CREDIT_SPREAD": {"name": "Credit Spread (HYG/TLT)", "transform": "level", "invert": True},
+        "VIX":           {"name": "VIX",                      "transform": "level", "invert": True},
     },
 }
 

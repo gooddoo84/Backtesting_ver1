@@ -19,7 +19,7 @@ from macro.config import (
     RISK_PROFILE_NAMES,
     TREND_PERIODS,
 )
-from macro.data_loader import is_demo_mode, load_all_macro_data
+from macro.data_loader import load_macro_from_yfinance
 from macro.macro_engine import (
     calculate_axis_scores,
     calculate_macro_score,
@@ -32,19 +32,14 @@ from ui.styles import PLOTLY_LAYOUT, TOUCH_CONFIG
 
 
 def render_macro_tab() -> None:
-    """Macro Strategy OS 탭 전체 렌더링."""
-    # 데모 모드 경고
-    if is_demo_mode():
-        st.warning("FRED API 키가 설정되지 않았습니다. 데모 데이터로 표시합니다. "
-                    ".streamlit/secrets.toml에 FRED_API_KEY를 추가하세요.")
-
+    """국면분석 탭 전체 렌더링."""
     # 설정 바
     trend_label, risk_profile = _render_settings_bar()
     trend_days = TREND_PERIODS[trend_label]
 
     # 데이터 로드
     with st.spinner("거시지표 로딩 중..."):
-        macro_data = load_all_macro_data()
+        macro_data = load_macro_from_yfinance()
 
     # 엔진 계산
     axis_scores = calculate_axis_scores(macro_data)

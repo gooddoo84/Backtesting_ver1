@@ -1,47 +1,18 @@
 from __future__ import annotations
 
-# Design Ref: S3.2 -- FRED API + yfinance 데이터 수집
-
-import os
-from datetime import datetime, timedelta
+# yfinance만 사용하여 거시지표 + 자산가격 수집 (FRED API 불필요)
 
 import pandas as pd
 import streamlit as st
 import yfinance as yf
 
-from macro.config import ASSETS, MACRO_INDICATORS, PERCENTILE_LOOKBACK_YEARS
+from macro.config import ASSETS
 
 
-def get_fred_api_key() -> str | None:
-    """st.secrets -> 환경변수 -> None 순으로 API 키 탐색."""
+def _safe_download(ticker: str, period: str = "10y") -> pd.Series | None:
+    """yfinance에서 종가를 안전하게 로드."""
     try:
-        return st.secrets["FRED_API_KEY"]
-    except (KeyError, FileNotFoundError):
-        return os.environ.get("FRED_API_KEY")
-
-
-@st.cache_data(ttl=21600, show_spinner=False)
-def load_fred_series(series_id: str, start: str) -> pd.Series | None:
-    """FRED API에서 단일 시리즈 로드. 실패 시 None."""
-    api_key = get_fred_api_key()
-    if not api_key:
-        return None
-    try:
-        from fredapi import Fred
-        fred = Fred(api_key=api_key)
-        data = fred.get_series(series_id, observation_start=start)
-        if data is not None and not data.empty:
-            return data.dropna()
-    except Exception:
-        pass
-    return None
-
-
-@st.cache_data(ttl=3600, show_spinner=False)
-def load_vix_data(period: str = "10y") -> pd.Series | None:
-    """yfinance에서 VIX 로드."""
-    try:
-        df = yf.download("^VIX", period=period, progress=False)
+        df = yf.download(ticker, period=period, progress=False)
         if df is None or df.empty:
             return None
         if isinstance(df.columns, pd.MultiIndex):
@@ -54,49 +25,77 @@ def load_vix_data(period: str = "10y") -> pd.Series | None:
         return None
 
 
-def load_all_macro_data() -> dict[str, pd.Series | None]:
-    """config의 모든 지표를 로드하여 {indicator_id: Series} 반환."""
-    lookback_start = (datetime.now() - timedelta(days=PERCENTILE_LOOKBACK_YEARS * 365 + 365)).strftime("%Y-%m-%d")
+@st.cache_data(ttl=3600, show_spinner=False)
+def load_macro_from_yfinance() -> dict[str, pd.Series | None]:
+    """yfinance에서 거시지표 프록시 데이터를 로드."""
+    data: dict[str, pd.Series | None] = {}
+
+    # VIX
+    data["VIX"] = _safe_download("^VIX")
+
+    # 미국 10년 국채 금리 (% 단위)
+    tnx = _safe_download("^TNX")
+    data["DGS10"] = tnx
+
+    # 미국 13주 T-Bill (단기금리 프록시)
+    irx = _safe_download("^IRX")
+
+    # 수익률곡선 프록시: 10Y - 3M
+    if tnx is not None and irx is not None:
+        common = tnx.index.intersection(irx.index)
+        if len(common) > 0:
+            data["T10Y2Y"] = (tnx.loc[common] - irx.loc[common]).dropna()
+        else:
+            data["T10Y2Y"] = None
+    else:
+        data["T10Y2Y"] = None
+
+    # Credit Spread 프록시: HYG(하이일드) vs TLT(국채) 스프레드
+    hyg = _safe_download("HYG")
+    tlt = _safe_download("TLT")
+    if hyg is not None and tlt is not None:
+        common = hyg.index.intersection(tlt.index)
+        if len(common) > 0:
+            # HYG/TLT 비율이 낮을수록 크레딧 스프레드 확대
+            ratio = (hyg.loc[common] / tlt.loc[common]).dropna()
+            # 역수: 높을수록 스프레드 넓음
+            data["CREDIT_SPREAD"] = (1.0 / ratio * 100).dropna() if not ratio.empty else None
+        else:
+            data["CREDIT_SPREAD"] = None
+    else:
+        data["CREDIT_SPREAD"] = None
+
+    # 유동성 프록시: SPY 거래량 (유동성의 간접 지표)
+    spy_vol = None
+    try:
+        spy_df = yf.download("SPY", period="10y", progress=False)
+        if spy_df is not None and not spy_df.empty:
+            if isinstance(spy_df.columns, pd.MultiIndex):
+                spy_df = spy_df.droplevel(level=1, axis=1)
+            spy_vol = spy_df["Volume"].dropna()
+    except Exception:
+        pass
+    data["LIQUIDITY_PROXY"] = spy_vol
+
+    # 실물경제 프록시: XLI(산업재 ETF) 상대강도
+    xli = _safe_download("XLI")
+    spy_close = _safe_download("SPY")
+    if xli is not None and spy_close is not None:
+        common = xli.index.intersection(spy_close.index)
+        if len(common) > 0:
+            data["PMI_PROXY"] = (xli.loc[common] / spy_close.loc[common] * 100).dropna()
+        else:
+            data["PMI_PROXY"] = None
+    else:
+        data["PMI_PROXY"] = None
+
+    return data
+
+
+@st.cache_data(ttl=3600, show_spinner=False)
+def load_asset_prices() -> dict[str, pd.Series | None]:
+    """K-올웨더 6자산 가격 로드."""
     result: dict[str, pd.Series | None] = {}
-
-    for _axis, indicators in MACRO_INDICATORS.items():
-        for ind_id, meta in indicators.items():
-            if meta.get("source") == "yfinance":
-                result[ind_id] = load_vix_data()
-            else:
-                result[ind_id] = load_fred_series(meta["fred_id"], lookback_start)
-
+    for asset_id, meta in ASSETS.items():
+        result[asset_id] = _safe_download(meta["ticker"])
     return result
-
-
-def is_demo_mode() -> bool:
-    """FRED API 키가 없으면 데모 모드."""
-    return get_fred_api_key() is None
-
-
-def get_demo_data() -> dict[str, float]:
-    """데모용 하드코딩 최신값."""
-    return {
-        "M2SL": 4.2,      # M2 YoY %
-        "WALCL": -3.1,     # Fed BS YoY %
-        "NAPM": 52.1,      # ISM PMI
-        "PAYEMS": 180.0,   # 비농업 고용 변화 (천명)
-        "DFII10": 1.85,    # 실질금리 %
-        "T10Y2Y": 0.25,    # 10Y-2Y 스프레드 %
-        "BAMLC0A4CBBB": 1.42,  # BBB Credit Spread %
-        "VIX": 18.5,       # VIX
-    }
-
-
-def get_demo_percentiles() -> dict[str, float]:
-    """데모용 백분위."""
-    return {
-        "M2SL": 55.0,
-        "WALCL": 30.0,
-        "NAPM": 58.0,
-        "PAYEMS": 62.0,
-        "DFII10": 72.0,
-        "T10Y2Y": 45.0,
-        "BAMLC0A4CBBB": 40.0,
-        "VIX": 48.0,
-    }

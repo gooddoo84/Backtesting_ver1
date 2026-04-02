@@ -1,10 +1,9 @@
 from __future__ import annotations
 
-# Design Ref: S3.3 -- 4축 매크로 점수 + 국면 판별
+# 4축 매크로 점수 + 국면 판별 (yfinance only, FRED 불필요)
 
 import math
 
-import numpy as np
 import pandas as pd
 
 from macro.config import (
@@ -15,15 +14,20 @@ from macro.config import (
     REGIME_CENTERS,
     REGIME_LABELS,
 )
-from macro.data_loader import get_demo_data, get_demo_percentiles, is_demo_mode
 
 
 def transform_indicator(series: pd.Series, transform: str) -> pd.Series:
-    """yoy, mom, level 변환."""
+    """yoy, mom, mom_pct, level 변환."""
+    if series is None or series.empty:
+        return pd.Series(dtype=float)
     if transform == "yoy":
-        return series.pct_change(periods=12) * 100 if len(series) > 12 else series.pct_change() * 100
+        result = series.pct_change(periods=252) * 100  # 연간 (영업일)
+        return result.dropna()
     if transform == "mom":
-        return series.diff()
+        return series.diff().dropna()
+    if transform == "mom_pct":
+        result = series.pct_change(periods=21) * 100  # 월간
+        return result.dropna()
     return series  # level
 
 
@@ -31,57 +35,52 @@ def calculate_percentile(series: pd.Series, lookback_years: int = PERCENTILE_LOO
     """현재값의 과거 N년 대비 백분위 (0~100)."""
     if series is None or series.empty:
         return 50.0
-    cutoff = series.index[-1] - pd.DateOffset(years=lookback_years)
-    window = series[series.index >= cutoff]
-    if window.empty:
+    try:
+        cutoff = series.index[-1] - pd.DateOffset(years=lookback_years)
+        window = series[series.index >= cutoff]
+        if len(window) < 2:
+            return 50.0
+        current = float(window.iloc[-1])
+        rank = (window < current).sum()
+        return float(rank / len(window) * 100)
+    except Exception:
         return 50.0
-    current = window.iloc[-1]
-    rank = (window < current).sum()
-    return float(rank / len(window) * 100)
 
 
 def calculate_trend(series: pd.Series | None, days: int) -> dict:
     """최근 N일 추세."""
-    if series is None or len(series) < days + 1:
+    if series is None or len(series) < max(days + 1, 2):
         return {"direction": "flat", "change": 0.0, "change_pct": 0.0}
-    recent = series.iloc[-days:]
-    start_val = recent.iloc[0]
-    end_val = recent.iloc[-1]
-    change = float(end_val - start_val)
-    change_pct = float(change / abs(start_val) * 100) if start_val != 0 else 0.0
-    if abs(change_pct) < 1.0:
-        direction = "flat"
-    elif change > 0:
-        direction = "up"
-    else:
-        direction = "down"
-    return {"direction": direction, "change": round(change, 2), "change_pct": round(change_pct, 1)}
+    try:
+        recent = series.iloc[-days:]
+        start_val = float(recent.iloc[0])
+        end_val = float(recent.iloc[-1])
+        change = end_val - start_val
+        change_pct = (change / abs(start_val) * 100) if start_val != 0 else 0.0
+        if abs(change_pct) < 1.0:
+            direction = "flat"
+        elif change > 0:
+            direction = "up"
+        else:
+            direction = "down"
+        return {"direction": direction, "change": round(change, 2), "change_pct": round(change_pct, 1)}
+    except Exception:
+        return {"direction": "flat", "change": 0.0, "change_pct": 0.0}
 
 
 def calculate_axis_scores(macro_data: dict[str, pd.Series | None]) -> dict[str, float]:
     """4축 점수 계산 (0~100)."""
-    if is_demo_mode():
-        demo_pct = get_demo_percentiles()
-        scores = {}
-        for axis, indicators in MACRO_INDICATORS.items():
-            pcts = []
-            for ind_id, meta in indicators.items():
-                p = demo_pct.get(ind_id, 50.0)
-                if meta.get("invert", False):
-                    p = 100.0 - p
-                pcts.append(p)
-            scores[axis] = round(sum(pcts) / len(pcts), 1) if pcts else 50.0
-        return scores
-
     scores: dict[str, float] = {}
     for axis, indicators in MACRO_INDICATORS.items():
         pcts: list[float] = []
         for ind_id, meta in indicators.items():
             series = macro_data.get(ind_id)
-            if series is None:
+            if series is None or (hasattr(series, 'empty') and series.empty):
+                pcts.append(50.0)  # 데이터 없으면 중립
                 continue
             transformed = transform_indicator(series, meta["transform"])
             if transformed.empty:
+                pcts.append(50.0)
                 continue
             p = calculate_percentile(transformed)
             if meta.get("invert", False):
@@ -101,7 +100,7 @@ def calculate_macro_score(axis_scores: dict[str, float]) -> float:
             weight_sum += weight
     if weight_sum == 0:
         return 50.0
-    return round(total / weight_sum * 1.0, 1)
+    return round(total / weight_sum, 1)
 
 
 def _softmax_regime_probs(score: float) -> dict[str, float]:
@@ -110,6 +109,8 @@ def _softmax_regime_probs(score: float) -> dict[str, float]:
     max_d = max(distances.values())
     exp_vals = {k: math.exp(v - max_d) for k, v in distances.items()}
     total = sum(exp_vals.values())
+    if total == 0:
+        return {k: 20.0 for k in REGIME_CENTERS}
     return {k: round(v / total * 100, 1) for k, v in exp_vals.items()}
 
 
@@ -119,11 +120,10 @@ def determine_regime(
     macro_data: dict[str, pd.Series | None],
     trend_days: int,
 ) -> dict:
-    """국면 판별. primary + 확률 + 드라이버."""
+    """국면 판별."""
     probs = _softmax_regime_probs(macro_score)
-    primary = max(probs, key=probs.get)
+    primary = max(probs, key=lambda k: probs[k])
 
-    # 핵심 드라이버 생성
     drivers = _generate_drivers(axis_scores, macro_data, trend_days)
 
     return {
@@ -139,58 +139,54 @@ def _generate_drivers(
     macro_data: dict[str, pd.Series | None],
     trend_days: int,
 ) -> list[str]:
-    """국면 판단의 핵심 드라이버 3문장."""
+    """핵심 드라이버 3문장."""
     drivers: list[str] = []
 
-    # 가장 높은/낮은 축
     sorted_axes = sorted(axis_scores.items(), key=lambda x: x[1], reverse=True)
-    best_axis = sorted_axes[0]
-    worst_axis = sorted_axes[-1]
-    drivers.append(f"{AXIS_NAMES[best_axis[0]]} 점수가 {best_axis[1]:.0f}으로 가장 높음")
-    drivers.append(f"{AXIS_NAMES[worst_axis[0]]} 점수가 {worst_axis[1]:.0f}으로 가장 낮음")
+    if len(sorted_axes) >= 2:
+        best = sorted_axes[0]
+        worst = sorted_axes[-1]
+        drivers.append(f"{AXIS_NAMES.get(best[0], best[0])} 점수 {best[1]:.0f} (가장 우호적)")
+        drivers.append(f"{AXIS_NAMES.get(worst[0], worst[0])} 점수 {worst[1]:.0f} (가장 취약)")
 
-    # PMI 추세 판단
-    pmi = macro_data.get("NAPM")
-    if pmi is not None and not pmi.empty:
-        trend = calculate_trend(pmi, trend_days)
+    # VIX 추세
+    vix = macro_data.get("VIX")
+    if vix is not None and not vix.empty:
+        trend = calculate_trend(vix, trend_days)
         if trend["direction"] == "up":
-            drivers.append(f"ISM PMI 최근 {trend['change']:+.1f}pt 상승 추세")
+            drivers.append(f"VIX 최근 {trend['change_pct']:+.1f}% 상승 (리스크 증가)")
         elif trend["direction"] == "down":
-            drivers.append(f"ISM PMI 최근 {trend['change']:+.1f}pt 하락 추세")
+            drivers.append(f"VIX 최근 {trend['change_pct']:+.1f}% 하락 (리스크 완화)")
         else:
-            drivers.append("ISM PMI 횡보 중")
-    elif is_demo_mode():
-        drivers.append("ISM PMI 52.1 — 확장 구간 유지 (데모)")
+            drivers.append("VIX 횡보 중")
+    else:
+        drivers.append("VIX 데이터 로딩 중")
 
     return drivers[:3]
 
 
 def interpret_macro_score(score: float) -> str:
-    """점수 구간별 해석 문구."""
+    """점수 구간별 해석."""
     if score < 25:
-        return "침체 구간 -- 방어적 자산 배분이 유리한 환경입니다."
+        return "침체 구간 -- 방어적 자산 배분이 유리한 환경"
     if score < 50:
-        return "바닥 형성 구간 -- 경기 둔화 속 회복 신호를 주시해야 합니다."
+        return "바닥 형성 구간 -- 경기 둔화 속 회복 신호 주시"
     if score < 75:
-        return "초기 회복 구간 -- 성장 자산 비중 확대를 고려할 수 있습니다."
-    return "확장/과열 구간 -- 과열 리스크에 주의하며 수익을 추구합니다."
+        return "초기 회복 구간 -- 성장 자산 비중 확대 고려"
+    return "확장/과열 구간 -- 과열 리스크 주의"
 
 
 def get_indicator_latest(macro_data: dict[str, pd.Series | None]) -> dict[str, float | None]:
     """각 지표의 최신값."""
-    if is_demo_mode():
-        demo = get_demo_data()
-        return {k: v for k, v in demo.items()}
-
     result: dict[str, float | None] = {}
     for axis, indicators in MACRO_INDICATORS.items():
         for ind_id, meta in indicators.items():
             series = macro_data.get(ind_id)
             if series is not None and not series.empty:
-                transformed = transform_indicator(series, meta["transform"])
-                if not transformed.empty:
-                    result[ind_id] = round(float(transformed.iloc[-1]), 2)
-                else:
+                try:
+                    val = float(series.iloc[-1])
+                    result[ind_id] = round(val, 2)
+                except (IndexError, TypeError, ValueError):
                     result[ind_id] = None
             else:
                 result[ind_id] = None
@@ -204,11 +200,7 @@ def get_indicator_trends(
     """각 지표의 추세."""
     result: dict[str, dict] = {}
     for axis, indicators in MACRO_INDICATORS.items():
-        for ind_id, meta in indicators.items():
+        for ind_id, _meta in indicators.items():
             series = macro_data.get(ind_id)
-            if series is not None:
-                transformed = transform_indicator(series, meta["transform"])
-                result[ind_id] = calculate_trend(transformed, trend_days)
-            else:
-                result[ind_id] = {"direction": "flat", "change": 0.0, "change_pct": 0.0}
+            result[ind_id] = calculate_trend(series, trend_days)
     return result
