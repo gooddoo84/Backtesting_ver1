@@ -54,71 +54,64 @@ TOUCH_CONFIG = dict(
 
 
 def inject_pinch_zoom_js() -> None:
-    """모든 Plotly 차트에 터치 핀치 줌을 활성화하는 JS 주입."""
-    import streamlit.components.v1 as components
-    components.html("""
+    """모든 Plotly 차트에 터치 핀치 줌을 활성화하는 JS를 페이지에 직접 주입."""
+    st.markdown("""
     <script>
     (function() {
         function enablePinchZoom() {
-            const plots = window.parent.document.querySelectorAll('.js-plotly-plot');
-            plots.forEach(function(plot) {
+            document.querySelectorAll('.js-plotly-plot').forEach(function(plot) {
                 if (plot._pinchEnabled) return;
                 plot._pinchEnabled = true;
-
-                let startDist = 0;
-                let startRange = null;
+                var startDist = 0, startRangeX = null, startRangeY = null;
 
                 plot.addEventListener('touchstart', function(e) {
                     if (e.touches.length === 2) {
                         e.preventDefault();
-                        const dx = e.touches[0].clientX - e.touches[1].clientX;
-                        const dy = e.touches[0].clientY - e.touches[1].clientY;
+                        var dx = e.touches[0].clientX - e.touches[1].clientX;
+                        var dy = e.touches[0].clientY - e.touches[1].clientY;
                         startDist = Math.sqrt(dx*dx + dy*dy);
                         try {
-                            const layout = plot._fullLayout || plot.layout;
-                            startRange = {
-                                x: layout.xaxis.range ? [...layout.xaxis.range] : null,
-                                y: layout.yaxis.range ? [...layout.yaxis.range] : null
-                            };
-                        } catch(err) { startRange = null; }
+                            var lay = plot._fullLayout || plot.layout;
+                            startRangeX = lay.xaxis.range ? lay.xaxis.range.slice() : null;
+                            startRangeY = lay.yaxis.range ? lay.yaxis.range.slice() : null;
+                        } catch(e) {}
                     }
                 }, {passive: false});
 
                 plot.addEventListener('touchmove', function(e) {
-                    if (e.touches.length === 2 && startRange) {
+                    if (e.touches.length === 2 && startDist > 0) {
                         e.preventDefault();
-                        const dx = e.touches[0].clientX - e.touches[1].clientX;
-                        const dy = e.touches[0].clientY - e.touches[1].clientY;
-                        const curDist = Math.sqrt(dx*dx + dy*dy);
-                        const scale = startDist / curDist;
-
-                        const update = {};
-                        if (startRange.x) {
-                            const mid = (startRange.x[0] + startRange.x[1]) / 2;
-                            const half = (startRange.x[1] - startRange.x[0]) / 2 * scale;
-                            update['xaxis.range'] = [mid - half, mid + half];
+                        var dx = e.touches[0].clientX - e.touches[1].clientX;
+                        var dy = e.touches[0].clientY - e.touches[1].clientY;
+                        var cur = Math.sqrt(dx*dx + dy*dy);
+                        var s = startDist / cur;
+                        var u = {};
+                        if (startRangeX) {
+                            var mx = (startRangeX[0] + startRangeX[1]) / 2;
+                            var hx = (startRangeX[1] - startRangeX[0]) / 2 * s;
+                            u['xaxis.range'] = [mx - hx, mx + hx];
                         }
-                        if (startRange.y) {
-                            const mid = (startRange.y[0] + startRange.y[1]) / 2;
-                            const half = (startRange.y[1] - startRange.y[0]) / 2 * scale;
-                            update['yaxis.range'] = [mid - half, mid + half];
+                        if (startRangeY) {
+                            var my = (startRangeY[0] + startRangeY[1]) / 2;
+                            var hy = (startRangeY[1] - startRangeY[0]) / 2 * s;
+                            u['yaxis.range'] = [my - hy, my + hy];
                         }
-                        try { Plotly.relayout(plot, update); } catch(err) {}
+                        try { Plotly.relayout(plot, u); } catch(e) {}
                     }
                 }, {passive: false});
+
+                plot.addEventListener('touchend', function() {
+                    startDist = 0; startRangeX = null; startRangeY = null;
+                });
             });
         }
-
-        // 차트 로딩 후 반복 시도
-        let tries = 0;
-        const interval = setInterval(function() {
-            enablePinchZoom();
-            tries++;
-            if (tries > 20) clearInterval(interval);
+        var t = 0, iv = setInterval(function() {
+            enablePinchZoom(); t++;
+            if (t > 30) clearInterval(iv);
         }, 1000);
     })();
     </script>
-    """, height=0)
+    """, unsafe_allow_html=True)
 
 
 LEGEND_STYLE = dict(
