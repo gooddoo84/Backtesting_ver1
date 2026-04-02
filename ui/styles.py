@@ -227,22 +227,25 @@ def inject_custom_css() -> None:
     .stSelectbox, .stDateInput, .stNumberInput {
         max-width: 70% !important;
     }
+    /* 셀렉트박스 */
     .stSelectbox > div > div,
     .stSelectbox > div > div > div {
         background-color: #000000 !important;
-        border-color: #6b7280 !important;
-        color: #d1d5db !important;
+        border-color: #4b5563 !important;
+        color: #e5e7eb !important;
+        -webkit-text-fill-color: #e5e7eb !important;
         min-height: 26px !important;
         height: 26px !important;
         padding: 0 6px !important;
         font-size: 0.72rem !important;
         line-height: 26px !important;
     }
-    .stSelectbox svg { fill: #d1d5db !important; }
+    .stSelectbox svg { fill: #4b5563 !important; }
 
+    /* 숫자 입력 - 텍스트만 밝게, 테두리/버튼은 어둡게 */
     .stNumberInput > div > div > input {
         background-color: #000000 !important;
-        border-color: #6b7280 !important;
+        border-color: #4b5563 !important;
         color: #e5e7eb !important;
         -webkit-text-fill-color: #e5e7eb !important;
         min-height: 26px !important;
@@ -253,43 +256,44 @@ def inject_custom_css() -> None:
     .stNumberInput > div > div,
     .stNumberInput > div > div > div {
         background-color: #000000 !important;
-        border-color: #6b7280 !important;
+        border-color: #4b5563 !important;
     }
     .stNumberInput [data-testid="stNumberInputContainer"] {
         background-color: #000000 !important;
     }
     .stNumberInput > div > div > div > button {
         background-color: #000000 !important;
-        border-color: #6b7280 !important;
-        color: #d1d5db !important;
+        border-color: #4b5563 !important;
+        color: #4b5563 !important;
         height: 13px !important;
         min-height: 13px !important;
     }
     .stNumberInput > div > div > div > button svg {
-        fill: #d1d5db !important;
+        fill: #4b5563 !important;
         width: 10px !important;
         height: 10px !important;
     }
 
+    /* 날짜 입력 - 텍스트만 밝게 */
     .stDateInput > div > div {
         background-color: #000000 !important;
-        border-color: #6b7280 !important;
+        border-color: #4b5563 !important;
     }
     .stDateInput > div > div > input {
         background-color: #000000 !important;
-        border-color: #6b7280 !important;
-        color: #d1d5db !important;
-        -webkit-text-fill-color: #d1d5db !important;
+        border-color: #4b5563 !important;
+        color: #e5e7eb !important;
+        -webkit-text-fill-color: #e5e7eb !important;
         min-height: 26px !important;
         height: 26px !important;
         padding: 0 6px !important;
         font-size: 0.72rem !important;
     }
     .stDateInput input::placeholder {
-        color: #d1d5db !important;
-        -webkit-text-fill-color: #d1d5db !important;
+        color: #e5e7eb !important;
+        -webkit-text-fill-color: #e5e7eb !important;
     }
-    .stDateInput svg { fill: #d1d5db !important; }
+    .stDateInput svg { fill: #4b5563 !important; }
 
     /* ── 달력 팝업 다크 스타일 ── */
     [data-baseweb="calendar"],
