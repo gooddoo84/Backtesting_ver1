@@ -210,12 +210,14 @@ def _render_asset_scores_chart(asset_scores: dict[str, float]) -> None:
 
     fig.update_layout(
         title=dict(text="자산별 환경 점수", font=dict(size=14, color="#d1d5db")),
-        xaxis=dict(range=[0, 110], title="점수"),
-        yaxis=dict(autorange="reversed"),
+        xaxis=dict(range=[0, 110], title="점수", gridcolor="rgba(255,255,255,0.08)", tickfont=dict(color="#d1d5db")),
+        yaxis=dict(autorange="reversed", tickfont=dict(color="#d1d5db")),
         height=280,
         margin=dict(l=80, r=40, t=40, b=30),
         showlegend=False,
-        **PLOTLY_LAYOUT,
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="#111111",
+        font=dict(color="#d1d5db"),
     )
 
     st.plotly_chart(fig, use_container_width=True, config=TOUCH_CONFIG)
