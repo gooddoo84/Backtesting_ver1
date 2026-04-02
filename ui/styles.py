@@ -354,16 +354,20 @@ def inject_custom_css() -> None:
         background-color: #e5e7eb !important;
     }
 
-    /* ── 체크박스 검은색 체크 ── */
-    .stCheckbox [data-testid="stCheckbox"] > label > div[role="checkbox"] {
-        border-color: #6b7280 !important;
+    /* ── 체크박스: 검정 배경 + 흰 체크 ── */
+    [role="checkbox"] {
+        background-color: #000000 !important;
+        border: 1px solid #4b5563 !important;
+        border-radius: 3px !important;
     }
-    .stCheckbox [data-testid="stCheckbox"] > label > div[role="checkbox"][aria-checked="true"] {
-        background-color: transparent !important;
+    [role="checkbox"][aria-checked="true"] {
+        background-color: #000000 !important;
         border-color: #d1d5db !important;
     }
-    .stCheckbox [data-testid="stCheckbox"] > label > div[role="checkbox"][aria-checked="true"] svg {
-        color: #000000 !important;
+    [role="checkbox"] svg {
+        color: #ffffff !important;
+        fill: #ffffff !important;
+        stroke: #ffffff !important;
     }
 
     /* ── 카테고리 행 간격 좁게 + 왼쪽 정렬 ── */
