@@ -294,18 +294,18 @@ def inject_custom_css() -> None:
         max-width: 100% !important;
         width: 100% !important;
     }
-    /* 셀렉트박스 */
+    /* 셀렉트박스 + 날짜 입력: 통일 크기 */
     .stSelectbox > div > div,
     .stSelectbox > div > div > div {
         background-color: #000000 !important;
         border-color: #4b5563 !important;
         color: #e5e7eb !important;
         -webkit-text-fill-color: #e5e7eb !important;
-        min-height: 34px !important;
-        height: 34px !important;
-        padding: 0 8px !important;
-        font-size: 0.85rem !important;
-        line-height: 34px !important;
+        min-height: 40px !important;
+        height: 40px !important;
+        padding: 0 10px !important;
+        font-size: 0.95rem !important;
+        line-height: 40px !important;
     }
     .stSelectbox svg { fill: #4b5563 !important; }
 
@@ -357,10 +357,10 @@ def inject_custom_css() -> None:
         border-color: #4b5563 !important;
         color: #e5e7eb !important;
         -webkit-text-fill-color: #e5e7eb !important;
-        min-height: 26px !important;
-        height: 26px !important;
-        padding: 0 6px !important;
-        font-size: 0.72rem !important;
+        min-height: 40px !important;
+        height: 40px !important;
+        padding: 0 10px !important;
+        font-size: 0.95rem !important;
     }
     .stDateInput input::placeholder,
     .stDateInput [data-baseweb="input"] input::placeholder {
