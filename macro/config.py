@@ -1,20 +1,22 @@
 from __future__ import annotations
 
-# yfinance 기반 거시지표 매핑
+# FRED API + yfinance 기반 거시지표 매핑
 MACRO_INDICATORS: dict[str, dict] = {
     "liquidity": {
-        "LIQUIDITY_PROXY": {"name": "유동성 (SPY 거래량)", "transform": "yoy", "invert": False},
+        "M2SL":  {"name": "미국 M2",        "transform": "yoy",   "invert": False},
+        "WALCL": {"name": "Fed 대차대조표",  "transform": "yoy",   "invert": False},
     },
     "real_economy": {
-        "PMI_PROXY": {"name": "실물 (XLI/SPY)", "transform": "mom_pct", "invert": False},
+        "NAPM":   {"name": "ISM PMI",       "transform": "level", "invert": False},
+        "PAYEMS": {"name": "비농업 고용",    "transform": "mom",   "invert": False},
     },
     "rates": {
-        "DGS10":  {"name": "10Y 금리",          "transform": "level", "invert": True},
-        "T10Y2Y": {"name": "수익률곡선 10Y-3M", "transform": "level", "invert": False},
+        "DFII10": {"name": "실질금리 10Y",   "transform": "level", "invert": True},
+        "T10Y2Y": {"name": "수익률곡선 10Y-2Y", "transform": "level", "invert": False},
     },
     "risk": {
-        "CREDIT_SPREAD": {"name": "Credit Spread (HYG/TLT)", "transform": "level", "invert": True},
-        "VIX":           {"name": "VIX",                      "transform": "level", "invert": True},
+        "BAMLC0A4CBBB": {"name": "BBB Credit Spread", "transform": "level", "invert": True},
+        "VIX":           {"name": "VIX",               "transform": "level", "invert": True},
     },
 }
 
@@ -81,7 +83,6 @@ ASSET_COLORS: dict[str, str] = {
     "dollar":    "#34d399",
 }
 
-# 자산별 거시 감응도 [liquidity, real_economy, rates, risk]
 ASSET_SENSITIVITY: dict[str, list[float]] = {
     "kr_equity": [+0.8, +0.9, +0.6, +0.7],
     "us_equity": [+0.7, +0.8, +0.7, +0.6],

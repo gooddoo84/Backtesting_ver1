@@ -19,7 +19,7 @@ from macro.config import (
     RISK_PROFILE_NAMES,
     TREND_PERIODS,
 )
-from macro.data_loader import load_macro_from_yfinance
+from macro.data_loader import is_fred_connected, load_all_macro_data
 from macro.macro_engine import (
     calculate_axis_scores,
     calculate_macro_score,
@@ -33,13 +33,18 @@ from ui.styles import PLOTLY_LAYOUT, TOUCH_CONFIG
 
 def render_macro_tab() -> None:
     """국면분석 탭 전체 렌더링."""
+    if not is_fred_connected():
+        st.info("FRED API 키 미설정. yfinance 프록시 데이터로 표시합니다. "
+                "정확한 분석을 위해 Streamlit Cloud > Settings > Secrets에 아래를 추가하세요:\n\n"
+                '`FRED_API_KEY = "your_key_here"`')
+
     # 설정 바
     trend_label, risk_profile = _render_settings_bar()
     trend_days = TREND_PERIODS[trend_label]
 
     # 데이터 로드
     with st.spinner("거시지표 로딩 중..."):
-        macro_data = load_macro_from_yfinance()
+        macro_data = load_all_macro_data()
 
     # 엔진 계산
     axis_scores = calculate_axis_scores(macro_data)
