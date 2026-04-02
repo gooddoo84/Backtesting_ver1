@@ -149,23 +149,13 @@ def inject_custom_css() -> None:
     button[data-testid="stSidebarCollapsedControl"] { display: none; }
 
     /* ── 보드 타이틀 ── */
-    .board-title-row {
-        display: flex;
-        justify-content: space-between;
-        align-items: baseline;
-        padding: 0 0 0.3rem 0;
-        margin-top: -1rem;
-    }
     .board-title {
         font-size: 1.6rem;
         font-weight: 700;
         color: #d1d5db;
+        padding: 0 0 0.3rem 0;
+        margin-top: -1rem;
         letter-spacing: -0.01em;
-    }
-    .board-powered {
-        font-size: 0.8rem;
-        color: #d1d5db;
-        font-weight: 400;
     }
 
     /* ── 글로벌 텍스트 흰색 ── */
@@ -496,14 +486,11 @@ def inject_custom_css() -> None:
 
     /* ── 라이센스 + 버전 푸터 ── */
     .app-footer {
-        display: flex;
-        justify-content: flex-end;
-        align-items: center;
-        gap: 1rem;
+        text-align: right;
         padding: 4rem 0.5rem 0.5rem 0;
         margin-top: 3rem;
-        font-size: 0.58rem;
-        color: #6b7280;
+        font-size: 1.1rem;
+        color: #d1d5db;
     }
 
     /* ── Streamlit 요소 보정 ── */

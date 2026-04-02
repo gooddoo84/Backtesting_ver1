@@ -29,10 +29,7 @@ inject_custom_css()
 
 # ── 최상단 타이틀 ──
 st.markdown(
-    '<div class="board-title-row">'
-    '<span class="board-title">AI Powered Asset Analysis Board</span>'
-    '<span class="board-powered">powered by gooddoo-ai</span>'
-    '</div>',
+    '<div class="board-title">AI Powered Asset Analysis Board</div>',
     unsafe_allow_html=True,
 )
 
@@ -152,6 +149,6 @@ inject_pinch_zoom_js()
 
 # ── 푸터: 라이센스 + 버전 ──
 st.markdown(
-    '<div class="app-footer">&copy; gooddoo-ai &nbsp; v1.0.0</div>',
+    '<div class="app-footer">&copy; powered by gooddoo-ai &nbsp; v1.0.0</div>',
     unsafe_allow_html=True,
 )
