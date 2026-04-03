@@ -139,7 +139,7 @@ def _render_match(rank: int, match: dict, period_label: str) -> None:
     with col_pie:
         st.markdown(
             '<div style="font-size:0.78rem;font-weight:600;color:#d1d5db;margin-bottom:0.3rem;">'
-            'K-AllWeather Portfolio</div>',
+            '유사도 기반 추천 포트폴리오</div>',
             unsafe_allow_html=True,
         )
 
