@@ -14,6 +14,7 @@ from ui.active_trading import (
 from ui.chart import render_cumulative_return_chart, render_donchian_channel_chart
 from ui.sidebar import render_backtest_settings
 from ui.styles import inject_custom_css, render_kpi_cards, render_section_header, render_strategy_chips
+from ui.chat_tab import render_chat_tab
 from ui.macro_tab import render_macro_tab
 from ui.similarity_tab import render_similarity_tab
 from ui.summary import render_summary_table
@@ -36,7 +37,7 @@ st.markdown(
 )
 
 # ── 탭 네비게이션 ──
-tab_backtest, tab_macro, tab_similar = st.tabs(["Back Testing", "국면분석", "유사패턴분석"])
+tab_backtest, tab_macro, tab_similar, tab_chat = st.tabs(["Back Testing", "국면분석", "유사패턴분석", "분석 Chat Bot"])
 
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 #  탭 1: Back Testing
@@ -135,6 +136,9 @@ with tab_macro:
 
 with tab_similar:
     render_similarity_tab()
+
+with tab_chat:
+    render_chat_tab()
 
 # ── 푸터 ──
 st.markdown(
