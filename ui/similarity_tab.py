@@ -118,7 +118,7 @@ def _render_match(rank: int, match: dict, period_label: str) -> None:
         )
 
     # 왼쪽: 수익률 테이블 / 오른쪽: 파이차트
-    col_table, col_pie = st.columns([3, 2])
+    col_table, col_pie = st.columns([3, 1.2])
 
     with col_table:
         rows = []
@@ -152,8 +152,9 @@ def _render_match(rank: int, match: dict, period_label: str) -> None:
             values=values,
             marker=dict(colors=colors),
             textinfo="percent",
-            textfont=dict(color="#d1d5db", size=10),
-            hole=0.45,
+            textfont=dict(color="#ffffff", size=12, family="Pretendard"),
+            hole=0.4,
+            insidetextorientation="horizontal",
         ))
         fig.update_layout(
             height=160,
