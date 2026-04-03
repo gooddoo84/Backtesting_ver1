@@ -172,9 +172,11 @@ def _render_match(rank: int, match: dict, period_label: str) -> None:
             name = ASSETS[asset_id]["name"]
             color = ASSET_COLORS.get(asset_id, "#9ca3af")
             items_html += (
-                f'<div style="display:flex;justify-content:space-between;'
+                f'<div style="display:flex;align-items:center;gap:0.4rem;'
                 f'font-size:0.78rem;padding:0.15rem 0;">'
-                f'<span style="color:{color};">{name}</span>'
+                f'<span style="width:12px;height:12px;border-radius:2px;'
+                f'background:{color};flex-shrink:0;"></span>'
+                f'<span style="color:#d1d5db;flex:1;">{name}</span>'
                 f'<span style="color:#d1d5db;font-weight:600;">{pct:.1f}%</span>'
                 f'</div>'
             )
