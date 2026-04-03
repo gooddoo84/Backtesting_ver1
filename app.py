@@ -15,6 +15,7 @@ from ui.chart import render_cumulative_return_chart, render_donchian_channel_cha
 from ui.sidebar import render_backtest_settings
 from ui.styles import inject_custom_css, render_kpi_cards, render_section_header, render_strategy_chips
 from ui.macro_tab import render_macro_tab
+from ui.similarity_tab import render_similarity_tab
 from ui.summary import render_summary_table
 
 ACTIVE_STRATEGY_IDS = {"breakout_trend", "donchian_trend"}
@@ -35,7 +36,7 @@ st.markdown(
 )
 
 # ── 탭 네비게이션 ──
-tab_backtest, tab_macro = st.tabs(["Back Testing", "국면분석"])
+tab_backtest, tab_macro, tab_similar = st.tabs(["Back Testing", "국면분석", "유사패턴"])
 
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 #  탭 1: Back Testing
@@ -131,6 +132,9 @@ with tab_backtest:
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 with tab_macro:
     render_macro_tab()
+
+with tab_similar:
+    render_similarity_tab()
 
 # ── 푸터 ──
 st.markdown(

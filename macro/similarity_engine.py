@@ -1,0 +1,209 @@
+from __future__ import annotations
+
+# 유사 패턴 검색: 일간 지표(yfinance) 기반 변화 벡터 비교
+
+import numpy as np
+import pandas as pd
+
+from macro.config import ASSETS
+
+
+# 검색에 사용할 일간 지표 (yfinance에서 직접 구할 수 있는 것들)
+SIMILARITY_TICKERS = {
+    "VIX": "^VIX",
+    "TNX": "^TNX",       # 10Y 금리
+    "TLT": "TLT",        # 채권 (금리 역방향 프록시)
+    "HYG": "HYG",        # 하이일드 (크레딧 프록시)
+    "XLI": "XLI",        # 산업재 (실물 프록시)
+    "SPY": "SPY",        # 미국 주식 (유동성/심리 프록시)
+    "GLD": "GLD",        # 금 (실질금리 역방향)
+}
+
+
+def _load_similarity_data() -> dict[str, pd.Series]:
+    """유사도 계산용 일간 데이터 로드."""
+    import yfinance as yf
+    import streamlit as st
+
+    @st.cache_data(ttl=3600, show_spinner=False)
+    def _fetch():
+        result = {}
+        for key, ticker in SIMILARITY_TICKERS.items():
+            try:
+                df = yf.download(ticker, period="10y", progress=False)
+                if df is not None and not df.empty:
+                    if isinstance(df.columns, pd.MultiIndex):
+                        df = df.droplevel(level=1, axis=1)
+                    result[key] = df["Close"].dropna()
+                else:
+                    result[key] = pd.Series(dtype=float)
+            except Exception:
+                result[key] = pd.Series(dtype=float)
+        return result
+
+    return _fetch()
+
+
+def _build_change_vector(
+    data: dict[str, pd.Series],
+    common_index: pd.DatetimeIndex,
+    end_pos: int,
+    window: int,
+) -> np.ndarray | None:
+    """end_pos에서 window 기간 동안의 변화율 벡터."""
+    if end_pos < window or end_pos >= len(common_index):
+        return None
+
+    values = []
+    end_date = common_index[end_pos]
+    start_date = common_index[end_pos - window]
+
+    for key in SIMILARITY_TICKERS:
+        series = data.get(key)
+        if series is None or series.empty:
+            values.append(0.0)
+            continue
+        try:
+            s_mask = series.index <= start_date
+            e_mask = series.index <= end_date
+            if not s_mask.any() or not e_mask.any():
+                values.append(0.0)
+                continue
+            s_val = float(series[s_mask].iloc[-1])
+            e_val = float(series[e_mask].iloc[-1])
+            if s_val != 0:
+                values.append((e_val - s_val) / abs(s_val) * 100)
+            else:
+                values.append(0.0)
+        except Exception:
+            values.append(0.0)
+
+    arr = np.array(values)
+    if np.all(arr == 0):
+        return None
+    return arr
+
+
+def _cosine_similarity(a: np.ndarray, b: np.ndarray) -> float:
+    norm_a = np.linalg.norm(a)
+    norm_b = np.linalg.norm(b)
+    if norm_a == 0 or norm_b == 0:
+        return 0.0
+    return float(np.dot(a, b) / (norm_a * norm_b))
+
+
+def find_similar_periods(
+    window: int,
+    top_n: int = 5,
+    step: int = 5,
+) -> list[dict]:
+    """현재 거시지표 변화 패턴과 유사한 과거 구간 Top-N."""
+    data = _load_similarity_data()
+
+    # 공통 인덱스 (SPY 기준)
+    spy = data.get("SPY")
+    if spy is None or len(spy) < window * 3:
+        return []
+    common_index = spy.index
+
+    total = len(common_index)
+
+    # 현재 벡터
+    current_vec = _build_change_vector(data, common_index, total - 1, window)
+    if current_vec is None:
+        return []
+
+    # 과거 탐색 (최근 6개월 제외)
+    skip = min(126, total // 4)
+    results = []
+
+    for end_pos in range(total - skip, window + 5, -step):
+        past_vec = _build_change_vector(data, common_index, end_pos, window)
+        if past_vec is None:
+            continue
+        sim = _cosine_similarity(current_vec, past_vec)
+
+        results.append({
+            "similarity": round(sim * 100, 1),
+            "start_date": common_index[end_pos - window].date(),
+            "end_date": common_index[end_pos].date(),
+        })
+
+    results.sort(key=lambda x: x["similarity"], reverse=True)
+    return results[:top_n]
+
+
+def get_asset_returns_for_period(
+    start_date,
+    end_date,
+) -> dict[str, dict]:
+    """특정 기간 동안 각 K-올웨더 자산의 수익률."""
+    import yfinance as yf
+
+    result: dict[str, dict] = {}
+    ts_start = pd.Timestamp(start_date)
+    ts_end = pd.Timestamp(end_date)
+
+    for asset_id, meta in ASSETS.items():
+        try:
+            df = yf.download(meta["ticker"], start=str(start_date), end=str(end_date + pd.Timedelta(days=5)), progress=False)
+            if df is None or df.empty:
+                result[asset_id] = {"return_pct": None}
+                continue
+            if isinstance(df.columns, pd.MultiIndex):
+                df = df.droplevel(level=1, axis=1)
+            close = df["Close"]
+            if isinstance(close, pd.DataFrame):
+                close = close.iloc[:, 0]
+            if len(close) < 2:
+                result[asset_id] = {"return_pct": None}
+                continue
+            start_p = float(close.iloc[0])
+            end_p = float(close.iloc[-1])
+            ret = (end_p - start_p) / start_p * 100 if start_p != 0 else 0.0
+            result[asset_id] = {
+                "return_pct": round(ret, 2),
+                "start_price": round(start_p, 2),
+                "end_price": round(end_p, 2),
+                "start_date": str(close.index[0].date()),
+                "end_date": str(close.index[-1].date()),
+            }
+        except Exception:
+            result[asset_id] = {"return_pct": None}
+
+    return result
+
+
+def get_forward_returns(
+    end_date,
+    forward_days: int,
+) -> dict[str, dict]:
+    """유사 구간 이후 forward_days 동안의 자산 수익률."""
+    import yfinance as yf
+
+    fwd_end = pd.Timestamp(end_date) + pd.Timedelta(days=int(forward_days * 1.5))
+    result: dict[str, dict] = {}
+
+    for asset_id, meta in ASSETS.items():
+        try:
+            df = yf.download(meta["ticker"], start=str(end_date), end=str(fwd_end.date()), progress=False)
+            if df is None or df.empty:
+                result[asset_id] = {"return_pct": None}
+                continue
+            if isinstance(df.columns, pd.MultiIndex):
+                df = df.droplevel(level=1, axis=1)
+            close = df["Close"]
+            if isinstance(close, pd.DataFrame):
+                close = close.iloc[:, 0]
+            if len(close) < 2:
+                result[asset_id] = {"return_pct": None}
+                continue
+            start_p = float(close.iloc[0])
+            end_idx = min(forward_days, len(close) - 1)
+            end_p = float(close.iloc[end_idx])
+            ret = (end_p - start_p) / start_p * 100 if start_p != 0 else 0.0
+            result[asset_id] = {"return_pct": round(ret, 2)}
+        except Exception:
+            result[asset_id] = {"return_pct": None}
+
+    return result
