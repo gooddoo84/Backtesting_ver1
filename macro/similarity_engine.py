@@ -132,6 +132,8 @@ def find_similar_periods(
             "similarity": round(sim * 100, 1),
             "start_date": common_index[end_pos - window].date(),
             "end_date": common_index[end_pos].date(),
+            "current_vec": current_vec.tolist(),
+            "past_vec": past_vec.tolist(),
         })
 
     results.sort(key=lambda x: x["similarity"], reverse=True)
@@ -212,3 +214,46 @@ def get_forward_returns(
             result[asset_id] = {"return_pct": None}
 
     return result
+
+
+# 지표 한글명
+_TICKER_NAMES = {
+    "VIX": "VIX(공포지수)",
+    "TNX": "10Y 금리",
+    "TLT": "장기채권",
+    "HYG": "하이일드채권",
+    "XLI": "산업재",
+    "SPY": "미국주식",
+    "GLD": "금",
+}
+
+
+def explain_similarity(match: dict) -> str:
+    """유사 구간이 왜 유사한지 자연어 설명."""
+    current = match.get("current_vec", [])
+    past = match.get("past_vec", [])
+    keys = list(SIMILARITY_TICKERS.keys())
+
+    if not current or not past or len(current) != len(keys):
+        return ""
+
+    same_dir = []
+    for i, key in enumerate(keys):
+        c = current[i]
+        p = past[i]
+        name = _TICKER_NAMES.get(key, key)
+        if (c > 1 and p > 1) or (c < -1 and p < -1):
+            direction = "상승" if c > 0 else "하락"
+            same_dir.append((name, direction, abs(c), abs(p)))
+
+    if not same_dir:
+        return "전반적인 지표 변화 방향이 유사합니다."
+
+    same_dir.sort(key=lambda x: x[2] + x[3], reverse=True)
+    top3 = same_dir[:3]
+
+    parts = []
+    for name, direction, c_mag, p_mag in top3:
+        parts.append(f"{name} 모두 {direction}(현재 {c_mag:.1f}% vs 당시 {p_mag:.1f}%)")
+
+    return f"{', '.join(parts)}. 주요 지표의 변화 방향과 크기가 유사합니다."

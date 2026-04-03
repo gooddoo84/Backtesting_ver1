@@ -36,7 +36,7 @@ st.markdown(
 )
 
 # ── 탭 네비게이션 ──
-tab_backtest, tab_macro, tab_similar = st.tabs(["Back Testing", "국면분석", "유사패턴"])
+tab_backtest, tab_macro, tab_similar = st.tabs(["Back Testing", "국면분석", "유사패턴분석"])
 
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 #  탭 1: Back Testing
