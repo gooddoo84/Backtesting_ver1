@@ -137,6 +137,12 @@ def _render_match(rank: int, match: dict, period_label: str) -> None:
         st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
 
     with col_pie:
+        st.markdown(
+            '<div style="font-size:0.78rem;font-weight:600;color:#d1d5db;margin-bottom:0.3rem;">'
+            'K-AllWeather Portfolio</div>',
+            unsafe_allow_html=True,
+        )
+
         names = [ASSETS[k]["name"] for k in allocation]
         values = list(allocation.values())
         colors = [ASSET_COLORS.get(k, "#9ca3af") for k in allocation]
@@ -145,12 +151,12 @@ def _render_match(rank: int, match: dict, period_label: str) -> None:
             labels=names,
             values=values,
             marker=dict(colors=colors),
-            textinfo="label+percent",
+            textinfo="percent",
             textfont=dict(color="#d1d5db", size=10),
             hole=0.45,
         ))
         fig.update_layout(
-            height=220,
+            height=200,
             margin=dict(l=5, r=5, t=5, b=5),
             showlegend=False,
             paper_bgcolor="rgba(0,0,0,0)",
@@ -158,6 +164,20 @@ def _render_match(rank: int, match: dict, period_label: str) -> None:
             font=dict(color="#d1d5db"),
         )
         st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
+
+        # 비중 리스트
+        items_html = ""
+        for asset_id, pct in allocation.items():
+            name = ASSETS[asset_id]["name"]
+            color = ASSET_COLORS.get(asset_id, "#9ca3af")
+            items_html += (
+                f'<div style="display:flex;justify-content:space-between;'
+                f'font-size:0.78rem;padding:0.15rem 0;">'
+                f'<span style="color:{color};">{name}</span>'
+                f'<span style="color:#d1d5db;font-weight:600;">{pct:.1f}%</span>'
+                f'</div>'
+            )
+        st.markdown(items_html, unsafe_allow_html=True)
 
 
 def _f(val) -> str:
