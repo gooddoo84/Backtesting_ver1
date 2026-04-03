@@ -156,8 +156,8 @@ def _render_match(rank: int, match: dict, period_label: str) -> None:
             hole=0.45,
         ))
         fig.update_layout(
-            height=200,
-            margin=dict(l=5, r=5, t=5, b=5),
+            height=160,
+            margin=dict(l=0, r=0, t=0, b=0),
             showlegend=False,
             paper_bgcolor="rgba(0,0,0,0)",
             plot_bgcolor="rgba(0,0,0,0)",
