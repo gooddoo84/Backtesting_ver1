@@ -96,15 +96,20 @@ def find_similar_periods(
     window: int,
     top_n: int = 5,
     step: int = 5,
+    max_years: int = 10,
 ) -> list[dict]:
     """현재 거시지표 변화 패턴과 유사한 과거 구간 Top-N."""
     data = _load_similarity_data()
 
-    # 공통 인덱스 (SPY 기준)
     spy = data.get("SPY")
     if spy is None or len(spy) < window * 3:
         return []
     common_index = spy.index
+
+    # max_years 제한
+    cutoff = common_index[-1] - pd.DateOffset(years=max_years)
+    valid_mask = common_index >= cutoff
+    common_index = common_index[valid_mask]
 
     total = len(common_index)
 

@@ -22,18 +22,18 @@ def render_similarity_tab() -> None:
             key="sim_lookback",
         )
     with c2:
-        st.selectbox(
+        search_years = st.selectbox(
             "검색 범위",
-            ["과거 10년"],
-            index=0,
+            list(range(1, 11)),
+            index=9,
+            format_func=lambda y: f"과거 {y}년",
             key="sim_range",
-            disabled=True,
         )
 
     window = TREND_PERIODS[lookback_label]
 
     with st.spinner("유사 패턴 검색 중..."):
-        similar = find_similar_periods(window=window, top_n=5, step=5)
+        similar = find_similar_periods(window=window, top_n=5, step=5, max_years=search_years)
 
     if not similar:
         st.warning("유사 패턴을 찾을 수 없습니다.")
