@@ -46,12 +46,12 @@ def render_rebalance_tab() -> None:
     # ── 설정 영역: 2행 ──
     st.markdown("**리밸런싱 설정**")
     rebal_ratio = st.slider(
-        "리밸런싱 트리거 비율 — 주식 비중이 이 값을 초과하면 리밸런싱 실행",
-        min_value=55, max_value=80, value=70, step=1,
+        "리밸런싱 트리거 비율 — 어느 한 자산의 비중이 이 값을 초과하면 리밸런싱",
+        min_value=55, max_value=90, value=70, step=1,
         format="%d%%",
     )
     threshold = (rebal_ratio - 50) / 100.0
-    st.caption(f"주식 비중이 **{rebal_ratio}%** 초과 또는 **{100-rebal_ratio}%** 미만이면 50:50으로 리밸런싱")
+    st.caption(f"어느 한 자산 비중이 **{rebal_ratio}%** 를 초과하면 50:50으로 리밸런싱 (즉, {rebal_ratio}:{100-rebal_ratio} 또는 {100-rebal_ratio}:{rebal_ratio} 초과 시)")
 
     with st.expander("수수료 상세 설정"):
         fc1, fc2, fc3 = st.columns(3)
