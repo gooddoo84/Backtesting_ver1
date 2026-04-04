@@ -16,6 +16,7 @@ from ui.sidebar import render_backtest_settings
 from ui.styles import inject_custom_css, render_kpi_cards, render_section_header, render_strategy_chips
 from ui.chat_tab import render_chat_tab
 from ui.macro_tab import render_macro_tab
+from ui.rebalance_tab import render_rebalance_tab
 from ui.similarity_tab import render_similarity_tab
 from ui.summary import render_summary_table
 
@@ -37,7 +38,9 @@ st.markdown(
 )
 
 # ── 탭 네비게이션 ──
-tab_backtest, tab_macro, tab_similar, tab_chat = st.tabs(["Back Testing", "국면분석", "유사패턴분석", "분석 Chat Bot"])
+tab_backtest, tab_rebalance, tab_macro, tab_similar, tab_chat = st.tabs(
+    ["Back Testing", "포트폴리오 리밸런싱", "국면분석", "유사패턴분석", "분석 Chat Bot"]
+)
 
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 #  탭 1: Back Testing
@@ -129,7 +132,13 @@ with tab_backtest:
                 render_donchian_channel_chart(prices, period=dc_period)
 
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-#  탭 2: 국면분석
+#  탭 2: 포트폴리오 리밸런싱
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+with tab_rebalance:
+    render_rebalance_tab()
+
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+#  탭 3: 국면분석
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 with tab_macro:
     render_macro_tab()
