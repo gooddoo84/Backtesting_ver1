@@ -148,7 +148,7 @@ def run_rebalance_backtest(
             stock_w = weights[0]
             deviation = abs(stock_w - DEFAULT_TARGET_WEIGHT)
 
-            if deviation >= threshold:
+            if deviation > threshold:
                 rebal_log = _execute_rebalance(
                     portfolio, prices, fees, preset.market, is_us,
                 )
