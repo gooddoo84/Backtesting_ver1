@@ -20,8 +20,8 @@ from utils.formatting import format_krw, format_percent
 def render_rebalance_tab() -> None:
     """포트폴리오 리밸런싱 백테스트 탭."""
 
-    # ── 설정 영역 ──
-    col_preset, col_dates, col_params = st.columns([2, 2, 2])
+    # ── 설정 영역: 1행 ──
+    col_preset, col_dates = st.columns([3, 3])
 
     with col_preset:
         st.markdown("**프리셋 선택**")
@@ -33,28 +33,29 @@ def render_rebalance_tab() -> None:
             label_visibility="collapsed",
         )
         preset = PRESET_MAP[selected_name]
-
-        st.caption(f"시장: {preset.market} / 통화: {preset.currency}")
-        st.caption(f"초기 투자금: {format_krw(DEFAULT_INITIAL_KRW)} / 비중: 50:50")
+        st.caption(f"시장: {preset.market} / 통화: {preset.currency} / 초기 투자금: {format_krw(DEFAULT_INITIAL_KRW)} / 시작 비중: 50:50")
 
     with col_dates:
         st.markdown("**백테스트 기간**")
+        c1, c2 = st.columns(2)
         today = date.today()
         default_start = today - timedelta(days=365 * 5)
-        start_date = st.date_input("시작일", value=default_start, max_value=today)
-        end_date = st.date_input("종료일", value=today, max_value=today)
+        start_date = c1.date_input("시작일", value=default_start, max_value=today)
+        end_date = c2.date_input("종료일", value=today, max_value=today)
 
-    with col_params:
-        st.markdown("**리밸런싱 설정**")
-        rebal_ratio = st.slider(
-            "리밸런싱 트리거 비율 (주식 비중 %)",
-            min_value=55, max_value=80, value=70, step=1,
-            help="주식 비중이 이 값을 초과하거나, (100-이 값)% 미만이 되면 리밸런싱 실행",
-        )
-        threshold = (rebal_ratio - 50) / 100.0
-        st.caption(f"비중이 **{rebal_ratio}:{100-rebal_ratio}** 을 초과하면 리밸런싱")
+    # ── 설정 영역: 2행 ──
+    st.markdown("**리밸런싱 설정**")
+    rebal_ratio = st.slider(
+        "리밸런싱 트리거 비율 — 주식 비중이 이 값을 초과하면 리밸런싱 실행",
+        min_value=55, max_value=80, value=70, step=1,
+        format="%d%%",
+    )
+    threshold = (rebal_ratio - 50) / 100.0
+    st.caption(f"주식 비중이 **{rebal_ratio}%** 초과 또는 **{100-rebal_ratio}%** 미만이면 50:50으로 리밸런싱")
 
-        with st.expander("수수료 상세 설정"):
+    with st.expander("수수료 상세 설정"):
+        fc1, fc2, fc3 = st.columns(3)
+        with fc1:
             fee_kr_buy = st.number_input(
                 "국내 ETF 매수 수수료 (%)", value=DEFAULT_FEE_KR_BUY * 100,
                 min_value=0.0, max_value=1.0, step=0.001, format="%.3f",
@@ -63,6 +64,7 @@ def render_rebalance_tab() -> None:
                 "국내 ETF 매도 수수료 (%)", value=DEFAULT_FEE_KR_SELL * 100,
                 min_value=0.0, max_value=1.0, step=0.001, format="%.3f",
             ) / 100
+        with fc2:
             fee_us_buy = st.number_input(
                 "미국 ETF 매수 수수료 (%)", value=DEFAULT_FEE_US_BUY * 100,
                 min_value=0.0, max_value=1.0, step=0.001, format="%.3f",
@@ -71,6 +73,7 @@ def render_rebalance_tab() -> None:
                 "미국 ETF 매도 수수료 (%)", value=DEFAULT_FEE_US_SELL * 100,
                 min_value=0.0, max_value=1.0, step=0.001, format="%.3f",
             ) / 100
+        with fc3:
             fx_spread = st.number_input(
                 "환전 스프레드 (%)", value=DEFAULT_FX_SPREAD * 100,
                 min_value=0.0, max_value=2.0, step=0.01, format="%.2f",
