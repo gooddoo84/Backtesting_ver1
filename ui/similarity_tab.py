@@ -17,22 +17,28 @@ from macro.similarity_engine import (
 
 def render_similarity_tab() -> None:
     """유사패턴분석 탭."""
-    c1, c2 = st.columns([2, 2])
-    with c1:
-        lookback_label = st.selectbox(
-            "현재 패턴 기간",
-            list(TREND_PERIODS.keys()),
-            index=1,
-            key="sim_lookback",
-        )
-    with c2:
-        search_years = st.selectbox(
-            "검색 범위",
-            list(range(1, 11)),
-            index=9,
-            format_func=lambda y: f"과거 {y}년",
-            key="sim_range",
-        )
+    with st.form(key="similarity_form"):
+        c1, c2 = st.columns([2, 2])
+        with c1:
+            lookback_label = st.selectbox(
+                "현재 패턴 기간",
+                list(TREND_PERIODS.keys()),
+                index=1,
+                key="sim_lookback",
+            )
+        with c2:
+            search_years = st.selectbox(
+                "검색 범위",
+                list(range(1, 11)),
+                index=9,
+                format_func=lambda y: f"과거 {y}년",
+                key="sim_range",
+            )
+        submitted = st.form_submit_button("분석 실행", use_container_width=True, type="primary")
+
+    if not submitted:
+        st.info("설정을 선택한 뒤 **분석 실행** 버튼을 눌러주세요.")
+        return
 
     window = TREND_PERIODS[lookback_label]
 

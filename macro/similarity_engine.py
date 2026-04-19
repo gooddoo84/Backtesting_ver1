@@ -145,40 +145,43 @@ def get_asset_returns_for_period(
     end_date,
 ) -> dict[str, dict]:
     """특정 기간 동안 각 K-올웨더 자산의 수익률."""
-    import yfinance as yf
+    import streamlit as st
 
-    result: dict[str, dict] = {}
-    ts_start = pd.Timestamp(start_date)
-    ts_end = pd.Timestamp(end_date)
+    @st.cache_data(ttl=3600, show_spinner=False)
+    def _fetch(start_str: str, end_str: str) -> dict[str, dict]:
+        import yfinance as yf
 
-    for asset_id, meta in ASSETS.items():
-        try:
-            df = yf.download(meta["ticker"], start=str(start_date), end=str(end_date + pd.Timedelta(days=5)), progress=False)
-            if df is None or df.empty:
+        result: dict[str, dict] = {}
+        for asset_id, meta in ASSETS.items():
+            try:
+                df = yf.download(meta["ticker"], start=start_str, end=end_str, progress=False)
+                if df is None or df.empty:
+                    result[asset_id] = {"return_pct": None}
+                    continue
+                if isinstance(df.columns, pd.MultiIndex):
+                    df = df.droplevel(level=1, axis=1)
+                close = df["Close"]
+                if isinstance(close, pd.DataFrame):
+                    close = close.iloc[:, 0]
+                if len(close) < 2:
+                    result[asset_id] = {"return_pct": None}
+                    continue
+                start_p = float(close.iloc[0])
+                end_p = float(close.iloc[-1])
+                ret = (end_p - start_p) / start_p * 100 if start_p != 0 else 0.0
+                result[asset_id] = {
+                    "return_pct": round(ret, 2),
+                    "start_price": round(start_p, 2),
+                    "end_price": round(end_p, 2),
+                    "start_date": str(close.index[0].date()),
+                    "end_date": str(close.index[-1].date()),
+                }
+            except Exception:
                 result[asset_id] = {"return_pct": None}
-                continue
-            if isinstance(df.columns, pd.MultiIndex):
-                df = df.droplevel(level=1, axis=1)
-            close = df["Close"]
-            if isinstance(close, pd.DataFrame):
-                close = close.iloc[:, 0]
-            if len(close) < 2:
-                result[asset_id] = {"return_pct": None}
-                continue
-            start_p = float(close.iloc[0])
-            end_p = float(close.iloc[-1])
-            ret = (end_p - start_p) / start_p * 100 if start_p != 0 else 0.0
-            result[asset_id] = {
-                "return_pct": round(ret, 2),
-                "start_price": round(start_p, 2),
-                "end_price": round(end_p, 2),
-                "start_date": str(close.index[0].date()),
-                "end_date": str(close.index[-1].date()),
-            }
-        except Exception:
-            result[asset_id] = {"return_pct": None}
+        return result
 
-    return result
+    end_padded = str((pd.Timestamp(end_date) + pd.Timedelta(days=5)).date())
+    return _fetch(str(start_date), end_padded)
 
 
 def get_forward_returns(
@@ -186,34 +189,38 @@ def get_forward_returns(
     forward_days: int,
 ) -> dict[str, dict]:
     """유사 구간 이후 forward_days 동안의 자산 수익률."""
-    import yfinance as yf
+    import streamlit as st
 
-    fwd_end = pd.Timestamp(end_date) + pd.Timedelta(days=int(forward_days * 1.5))
-    result: dict[str, dict] = {}
+    @st.cache_data(ttl=3600, show_spinner=False)
+    def _fetch(start_str: str, end_str: str, fwd_days: int) -> dict[str, dict]:
+        import yfinance as yf
 
-    for asset_id, meta in ASSETS.items():
-        try:
-            df = yf.download(meta["ticker"], start=str(end_date), end=str(fwd_end.date()), progress=False)
-            if df is None or df.empty:
+        result: dict[str, dict] = {}
+        for asset_id, meta in ASSETS.items():
+            try:
+                df = yf.download(meta["ticker"], start=start_str, end=end_str, progress=False)
+                if df is None or df.empty:
+                    result[asset_id] = {"return_pct": None}
+                    continue
+                if isinstance(df.columns, pd.MultiIndex):
+                    df = df.droplevel(level=1, axis=1)
+                close = df["Close"]
+                if isinstance(close, pd.DataFrame):
+                    close = close.iloc[:, 0]
+                if len(close) < 2:
+                    result[asset_id] = {"return_pct": None}
+                    continue
+                start_p = float(close.iloc[0])
+                end_idx = min(fwd_days, len(close) - 1)
+                end_p = float(close.iloc[end_idx])
+                ret = (end_p - start_p) / start_p * 100 if start_p != 0 else 0.0
+                result[asset_id] = {"return_pct": round(ret, 2)}
+            except Exception:
                 result[asset_id] = {"return_pct": None}
-                continue
-            if isinstance(df.columns, pd.MultiIndex):
-                df = df.droplevel(level=1, axis=1)
-            close = df["Close"]
-            if isinstance(close, pd.DataFrame):
-                close = close.iloc[:, 0]
-            if len(close) < 2:
-                result[asset_id] = {"return_pct": None}
-                continue
-            start_p = float(close.iloc[0])
-            end_idx = min(forward_days, len(close) - 1)
-            end_p = float(close.iloc[end_idx])
-            ret = (end_p - start_p) / start_p * 100 if start_p != 0 else 0.0
-            result[asset_id] = {"return_pct": round(ret, 2)}
-        except Exception:
-            result[asset_id] = {"return_pct": None}
+        return result
 
-    return result
+    fwd_end = str((pd.Timestamp(end_date) + pd.Timedelta(days=int(forward_days * 1.5))).date())
+    return _fetch(str(end_date), fwd_end, forward_days)
 
 
 # 지표 한글명

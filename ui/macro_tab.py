@@ -38,8 +38,13 @@ def render_macro_tab() -> None:
                 "정확한 분석을 위해 Streamlit Cloud > Settings > Secrets에 아래를 추가하세요:\n\n"
                 '`FRED_API_KEY = "your_key_here"`')
 
-    # 설정 바
-    trend_label, risk_profile = _render_settings_bar()
+    # 설정 바 (폼 기반)
+    trend_label, risk_profile, submitted = _render_settings_bar()
+
+    if not submitted:
+        st.info("설정을 선택한 뒤 **분석 실행** 버튼을 눌러주세요.")
+        return
+
     trend_days = TREND_PERIODS[trend_label]
 
     # 데이터 로드
@@ -66,23 +71,25 @@ def render_macro_tab() -> None:
     _render_disclaimer()
 
 
-def _render_settings_bar() -> tuple[str, str]:
-    """상단 설정: 추세 기간 / 리스크 성향."""
-    c1, c2, c3 = st.columns([2, 2, 2])
-    with c1:
-        trend_label = st.selectbox(
-            "분석 기간",
-            list(TREND_PERIODS.keys()),
-            index=1,
-        )
-    with c2:
-        risk_key = st.selectbox(
-            "리스크 성향",
-            list(RISK_PROFILE_NAMES.keys()),
-            index=1,
-            format_func=lambda k: RISK_PROFILE_NAMES[k],
-        )
-    return trend_label, risk_key
+def _render_settings_bar() -> tuple[str, str, bool]:
+    """상단 설정: 추세 기간 / 리스크 성향. (폼 기반)"""
+    with st.form(key="macro_form"):
+        c1, c2 = st.columns([2, 2])
+        with c1:
+            trend_label = st.selectbox(
+                "분석 기간",
+                list(TREND_PERIODS.keys()),
+                index=1,
+            )
+        with c2:
+            risk_key = st.selectbox(
+                "리스크 성향",
+                list(RISK_PROFILE_NAMES.keys()),
+                index=1,
+                format_func=lambda k: RISK_PROFILE_NAMES[k],
+            )
+        submitted = st.form_submit_button("분석 실행", use_container_width=True, type="primary")
+    return trend_label, risk_key, submitted
 
 
 def _render_macro_score_card(score: float, regime: dict) -> None:
